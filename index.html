@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Викторина дня</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  body { margin:0; font-family:-apple-system,Roboto,sans-serif; background:#1a1a2e; color:#fff; }
+  #app { padding:20px; max-width:480px; margin:0 auto; }
+  .card { background:#16213e; border-radius:16px; padding:20px; margin-bottom:12px; }
+  button { background:#0f3460; color:#fff; border:none; padding:14px; border-radius:12px;
+           width:100%; font-size:16px; margin-bottom:8px; cursor:pointer; }
+  button:active { background:#e94560; }
+  .correct { background:#2ecc71 !important; }
+  .wrong { background:#e74c3c !important; }
+  .hidden { display:none; }
+  h1 { font-size:22px; margin:0 0 12px 0; }
+  .muted { font-size:14px; color:#a0a0c0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="startScreen">
+    <div class="card">
+      <h1>🧠 Викторина дня</h1>
+      <p class="muted">5 вопросов. Проверь себя!</p>
+      <p class="muted" id="streakText"></p>
+      <button onclick="startQuiz()">Начать</button>
+    </div>
+  </div>
+  <div id="quizScreen" class="hidden">
+    <div class="card">
+      <div class="muted" id="progress"></div>
+      <h1 id="question"></h1>
+    </div>
+    <div id="answers"></div>
+  </div>
+  <div id="resultScreen" class="hidden">
+    <div class="card">
+      <h1 id="resultTitle"></h1>
+      <p id="resultText" class="muted"></p>
+      <button onclick="location.reload()">Ещё раз</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const QUESTIONS = [
+  { q:"Столица Австралии?", a:["Сидней","Канберра","Мельбурн","Перт"], c:1 },
+  { q:"Сколько планет в Солнечной системе?", a:["7","8","9","10"], c:1 },
+  { q:"Кто написал «Войну и мир»?", a:["Достоевский","Толстой","Чехов","Гоголь"], c:1 },
+  { q:"Какой газ преобладает в воздухе?", a:["Кислород","Азот","CO₂","Аргон"], c:1 },
+  { q:"В каком году человек впервые полетел в космос?", a:["1957","1961","1969","1975"], c:1 }
+];
+
+let current = 0, score = 0;
+
+function startQuiz() {
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  current = 0; score = 0;
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = QUESTIONS[current];
+  document.getElementById('progress').textContent = `Вопрос ${current+1} из ${QUESTIONS.length}`;
+  document.getElementById('question').textContent = q.q;
+  const box = document.getElementById('answers');
+  box.innerHTML = '';
+  q.a.forEach((ans, i) => {
+    const b = document.createElement('button');
+    b.textContent = ans;
+    b.onclick = () => answer(i);
+    box.appendChild(b);
+  });
+}
+
+function answer(i) {
+  const q = QUESTIONS[current];
+  const btns = document.querySelectorAll('#answers button');
+  btns.forEach(b => b.disabled = true);
+  if (i === q.c) { btns[i].classList.add('correct'); score++; }
+  else { btns[i].classList.add('wrong'); btns[q.c].classList.add('correct'); }
+  setTimeout(() => {
+    current++;
+    if (current < QUESTIONS.length) showQuestion();
+    else finish();
+  }, 700);
+}
+
+function finish() {
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+  document.getElementById('resultTitle').textContent = `Результат: ${score}/${QUESTIONS.length}`;
+  let msg = score >= 4 ? "Отлично! 🎉" : score >= 2 ? "Неплохо 👍" : "Попробуй ещё 💪";
+  document.getElementById('resultText').textContent = msg;
+
+  const last = localStorage.getItem('quizLast');
+  const today = new Date().toDateString();
+  let streak = parseInt(localStorage.getItem('quizStreak') || '0');
+  if (last !== today) {
+    const yest = new Date(Date.now() - 86400000).toDateString();
+    streak = (last === yest) ? streak + 1 : 1;
+    localStorage.setItem('quizStreak', streak);
+    localStorage.setItem('quizLast', today);
+  }
+}
+
+document.getElementById('streakText').textContent =
+  '🔥 Стрик: ' + (localStorage.getItem('quizStreak') || 0);
+</script>
+</body>
+</html>

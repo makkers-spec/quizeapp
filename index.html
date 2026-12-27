@@ -2,812 +2,1094 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Викторина дня</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>QuizDay — Викторина дня</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  :root { --bg:#1a1a2e; --card:#16213e; --btn:#0f3460; --accent:#e94560; --ok:#2ecc71; --bad:#e74c3c; --muted:#a0a0c0; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,Roboto,sans-serif; background:var(--bg); color:#fff; }
-  #app { padding:16px; max-width:480px; margin:0 auto; }
-  .card { background:var(--card); border-radius:16px; padding:16px; margin-bottom:12px; }
-  button { background:var(--btn); color:#fff; border:none; padding:14px; border-radius:12px; width:100%; font-size:16px; margin-bottom:8px; cursor:pointer; transition:0.15s; }
-  button:active { transform:scale(0.98); opacity:0.85; }
-  button:disabled { opacity:0.8; }
-  .secondary { background:#23304f; }
-  .correct { background:var(--ok) !important; }
-  .wrong { background:var(--bad) !important; }
-  .hidden { display:none; }
-  h1 { font-size:21px; margin:0 0 10px 0; }
-  .muted { font-size:14px; color:var(--muted); line-height:1.4; }
-  .row { display:flex; gap:8px; }
-  .row button { margin-bottom:0; }
-  .timer-bar { height:6px; background:#0b132b; border-radius:3px; overflow:hidden; margin-bottom:10px; }
-  .timer-fill { height:100%; background:var(--accent); width:100%; transition:width 1s linear; }
-  .fact { background:#0f1a33; border-left:3px solid var(--accent); padding:10px; border-radius:8px; font-size:14px; margin:10px 0; color:#d8e0ff; }
-  .stats { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-top:8px; }
-  .badge { display:inline-block; background:#23304f; padding:4px 10px; border-radius:20px; font-size:12px; margin-right:6px; margin-bottom:6px; }
-  .cat-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .cat-grid button { margin-bottom:0; font-size:14px; padding:12px 8px; }
+:root{
+  --card: rgba(255,255,255,0.065);
+  --card-border: rgba(255,255,255,0.10);
+  --text:#f4f2ff;
+  --muted:#a7a3c2;
+  --violet:#8b5cf6;
+  --cyan:#22d3ee;
+  --pink:#ec4899;
+  --green:#34d399;
+  --red:#fb7185;
+  --amber:#fbbf24;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(139,92,246,.38), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(34,211,238,.24), transparent 55%),
+    radial-gradient(800px 600px at 50% 120%, rgba(236,72,153,.20), transparent 60%),
+    #07060f;
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9999;}
+#app{padding:16px 16px 40px;max-width:520px;margin:0 auto;}
+.hidden{display:none !important;}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:.2px;}
+.brand-icon{font-size:22px;filter:drop-shadow(0 0 10px rgba(139,92,246,.8));}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--card-border);
+  background:rgba(255,255,255,.06);color:var(--text);font-size:16px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:transform .12s ease, background .2s;
+}
+.icon-btn:active{transform:scale(.94);background:rgba(255,255,255,.12);}
+
+.screen{animation:screenIn .32s ease both;}
+.card{
+  background:linear-gradient(160deg, rgba(255,255,255,.075), rgba(255,255,255,.03));
+  border:1px solid var(--card-border);
+  border-radius:22px;
+  padding:18px;
+  margin-bottom:14px;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  box-shadow:0 12px 32px rgba(0,0,0,.35);
+}
+
+.hero{padding:18px;}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px;}
+.hero-title{font-size:22px;font-weight:800;margin-bottom:4px;}
+.hero-sub{font-size:13px;color:var(--muted);}
+.streak-pill{
+  background:linear-gradient(135deg, rgba(251,191,36,.22), rgba(236,72,153,.22));
+  border:1px solid rgba(251,191,36,.4);
+  padding:8px 12px;border-radius:999px;font-weight:800;font-size:15px;white-space:nowrap;
+  box-shadow:0 0 18px rgba(251,191,36,.18);
+}
+
+.btn{
+  width:100%;border:none;border-radius:16px;padding:15px 16px;font-size:16px;font-weight:700;
+  color:#fff;cursor:pointer;margin-bottom:10px;
+  transition:transform .12s ease, box-shadow .2s, opacity .2s;
+}
+.btn:active{transform:scale(.985);}
+.btn-primary{
+  background:linear-gradient(135deg,#8b5cf6,#6366f1 55%,#22d3ee);
+  box-shadow:0 8px 24px rgba(99,102,241,.4);
+}
+.btn-secondary{
+  background:rgba(255,255,255,.07);border:1px solid var(--card-border);
+}
+.btn-ghost{
+  background:transparent;border:1px solid rgba(255,255,255,.08);color:var(--muted);font-weight:600;
+}
+.btn-daily{font-size:17px;padding:16px;}
+.hero-note{font-size:12px;color:var(--muted);text-align:center;margin-top:2px;}
+
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.mode-card{
+  background:linear-gradient(160deg, rgba(255,255,255,.075), rgba(255,255,255,.03));
+  border:1px solid var(--card-border);border-radius:18px;padding:16px 10px;
+  color:var(--text);cursor:pointer;text-align:center;
+  transition:transform .12s ease, background .2s;
+  box-shadow:0 10px 26px rgba(0,0,0,.28);
+}
+.mode-card:active{transform:scale(.97);background:rgba(255,255,255,.1);}
+.mode-emoji{font-size:28px;margin-bottom:4px;filter:drop-shadow(0 0 10px rgba(34,211,238,.5));}
+.mode-name{font-weight:800;font-size:15px;margin-bottom:2px;}
+.mode-desc{font-size:12px;color:var(--muted);}
+
+.section-title{font-size:14px;font-weight:800;color:#d9d4ff;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
+.muted{color:var(--muted);font-size:13px;}
+
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.cat-btn{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.06);border:1px solid var(--card-border);
+  color:var(--text);border-radius:14px;padding:12px 10px;font-size:14px;font-weight:700;
+  cursor:pointer;transition:transform .12s ease, background .2s;text-align:left;
+}
+.cat-btn:active{transform:scale(.97);background:rgba(255,255,255,.11);}
+.cat-btn .ci{font-size:17px;}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.stat-chip{
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);
+  border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;
+}
+.stat-val{font-size:17px;font-weight:800;}
+.stat-label{font-size:11px;color:var(--muted);}
+
+.ach-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.ach-item{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);
+  border-radius:14px;padding:8px 4px;text-align:center;opacity:.32;filter:grayscale(1);
+  transition:.2s;
+}
+.ach-item.unlocked{
+  opacity:1;filter:none;
+  background:linear-gradient(160deg, rgba(251,191,36,.18), rgba(236,72,153,.12));
+  border-color:rgba(251,191,36,.4);
+  box-shadow:0 0 16px rgba(251,191,36,.15);
+}
+.ach-icon{font-size:20px;margin-bottom:2px;}
+.ach-name{font-size:9.5px;line-height:1.15;color:#e9e4ff;font-weight:600;}
+.footer-note{text-align:center;font-size:12px;color:var(--muted);margin-top:8px;opacity:.8;}
+
+/* QUIZ */
+.quiz-top{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.quiz-progress{flex:1;text-align:center;font-size:13px;color:#cfc9ff;font-weight:700;}
+.timer-bar{
+  height:8px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-bottom:12px;
+}
+.timer-fill{
+  height:100%;width:100%;border-radius:999px;
+  background:linear-gradient(90deg,#22d3ee,#8b5cf6);
+  box-shadow:0 0 14px rgba(34,211,238,.5);
+  transition:width 1s linear;
+}
+.timer-fill.low{
+  background:linear-gradient(90deg,#fb7185,#ef4444);
+  box-shadow:0 0 14px rgba(239,68,68,.6);
+  animation:pulseBar .6s infinite;
+}
+.q-card{padding:18px 16px;margin-bottom:10px;}
+.q-text{font-size:21px;line-height:1.35;font-weight:800;}
+
+.answer{
+  display:flex;align-items:center;gap:12px;text-align:left;
+  width:100%;margin-bottom:10px;padding:13px 14px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:16px;color:var(--text);font-size:15.5px;font-weight:700;
+  cursor:pointer;transition:transform .12s ease, background .2s, border-color .2s;
+  animation:slideUp .26s ease both;
+  animation-delay:calc(var(--i) * 45ms);
+}
+.answer:active{transform:scale(.985);}
+.answer .letter{
+  flex:0 0 30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(139,92,246,.25);border:1px solid rgba(139,92,246,.45);
+  color:#d9d3ff;font-weight:800;font-size:13px;
+}
+.answer.correct{
+  background:linear-gradient(135deg, rgba(52,211,153,.92), rgba(16,185,129,.92));
+  border-color:#34d399;box-shadow:0 0 22px rgba(52,211,153,.45);
+  animation:none;
+}
+.answer.wrong{
+  background:linear-gradient(135deg, rgba(251,113,133,.92), rgba(239,68,68,.92));
+  border-color:#fb7185;animation:shake .35s;
+}
+.answer.correct .letter,.answer.wrong .letter{
+  background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.5);color:#fff;
+}
+
+.fact{
+  background:rgba(15,26,51,.85);
+  border-left:3px solid var(--cyan);
+  padding:11px 12px;border-radius:12px;
+  font-size:13.5px;line-height:1.4;color:#dbe4ff;margin:4px 0 12px;
+  animation:slideUp .28s ease both;
+}
+
+/* RESULT */
+.result-card{text-align:center;padding:22px 18px;}
+.result-emoji{font-size:52px;margin-bottom:4px;animation:floatY 2s ease-in-out infinite;}
+.result-title{font-size:20px;font-weight:800;margin-bottom:6px;}
+.score-big{
+  font-size:54px;font-weight:900;line-height:1.1;margin:4px 0 6px;
+  background:linear-gradient(135deg,#a78bfa,#22d3ee);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:#fff;
+  filter:drop-shadow(0 0 18px rgba(139,92,246,.35));
+}
+.result-sub{font-size:13.5px;color:var(--muted);margin-bottom:12px;}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.rs-chip{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:8px 6px;}
+.rs-val{font-weight:800;font-size:15px;}
+.rs-label{font-size:10.5px;color:var(--muted);}
+.new-ach{
+  margin-top:12px;background:rgba(251,191,36,.12);
+  border:1px solid rgba(251,191,36,.4);border-radius:12px;
+  padding:10px;font-size:13px;color:#fde68a;line-height:1.4;
+}
+
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.96);opacity:.5}100%{transform:scale(1);opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+@keyframes pulseBar{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 </style>
 </head>
 <body>
+<canvas id="confetti"></canvas>
+
 <div id="app">
+  <div class="topbar">
+    <div class="brand"><span class="brand-icon">🧠</span><span>QuizDay</span></div>
+    <button id="soundBtn" class="icon-btn" onclick="toggleSound()" aria-label="Звук">🔊</button>
+  </div>
 
   <!-- ГЛАВНЫЙ ЭКРАН -->
-  <div id="homeScreen">
-    <div class="card">
-      <h1>🧠 Викторина дня</h1>
-      <p class="muted" id="streakLine">🔥 Стрик: 0 дней</p>
-      <button onclick="startDaily()" id="dailyBtn">🎯 Викторина дня (5 вопросов)</button>
-      <button class="secondary" onclick="startMarathon()">♾️ Марафон (3 жизни ❤️)</button>
+  <div id="homeScreen" class="screen">
+    <div class="card hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-title">Викторина дня</div>
+          <div class="hero-sub">5 вопросов • одинаковые для всех</div>
+        </div>
+        <div class="streak-pill">🔥 <span id="streakNum">0</span></div>
+      </div>
+      <button class="btn btn-primary btn-daily" id="dailyBtn" onclick="startDaily()">
+        <span id="dailyBtnText">🎯 Играть</span>
+      </button>
+      <div class="hero-note" id="dailyNote">5 вопросов • стрик 🔥</div>
+    </div>
+
+    <div class="mode-grid">
+      <button class="mode-card" onclick="startMarathon()">
+        <div class="mode-emoji">♾️</div>
+        <div class="mode-name">Марафон</div>
+        <div class="mode-desc">3 жизни ❤️</div>
+      </button>
+      <button class="mode-card" onclick="startBlitz()">
+        <div class="mode-emoji">⚡</div>
+        <div class="mode-name">Блиц</div>
+        <div class="mode-desc">60 секунд</div>
+      </button>
     </div>
 
     <div class="card">
-      <p class="muted" style="margin-top:0">Выбрать тему:</p>
+      <div class="section-title">Темы</div>
       <div class="cat-grid" id="catGrid"></div>
     </div>
 
     <div class="card">
-      <p class="muted" style="margin-top:0">Твоя статистика:</p>
-      <div id="statsBox"></div>
-      <button class="secondary" style="margin-top:10px" onclick="shareApp()">📤 Позвать друга</button>
+      <div class="section-title">Статистика</div>
+      <div class="stats-grid" id="statsBox"></div>
     </div>
+
+    <div class="card">
+      <div class="section-title">Достижения <span class="muted" id="achCount"></span></div>
+      <div class="ach-grid" id="achGrid"></div>
+    </div>
+
+    <button class="btn btn-secondary" onclick="shareApp()">📤 Позвать друга</button>
+    <div class="footer-note">QuizDay v3.0 • для Telegram</div>
   </div>
 
-  <!-- ЭКРАН ВОПРОСА -->
-  <div id="quizScreen" class="hidden">
-    <div class="card">
-      <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
-      <div class="muted" id="progress"></div>
-      <h1 id="question" style="margin-top:8px"></h1>
+  <!-- ЭКРАН ВИКТОРИНЫ -->
+  <div id="quizScreen" class="screen hidden">
+    <div class="quiz-top">
+      <button class="icon-btn" onclick="exitQuiz()" aria-label="Выйти">✕</button>
+      <div class="quiz-progress" id="progress"></div>
+      <button class="icon-btn" id="soundBtn2" onclick="toggleSound()" aria-label="Звук">🔊</button>
+    </div>
+    <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+    <div class="card q-card">
+      <div class="q-text" id="question"></div>
     </div>
     <div id="answers"></div>
     <div id="factBox" class="fact hidden"></div>
-    <button id="nextBtn" class="hidden" onclick="nextQuestion()">Далее →</button>
+    <button id="nextBtn" class="btn btn-primary hidden" onclick="nextQuestion()">Далее →</button>
   </div>
 
   <!-- ЭКРАН РЕЗУЛЬТАТА -->
-  <div id="resultScreen" class="hidden">
-    <div class="card">
-      <h1 id="resultTitle"></h1>
-      <p id="resultText" class="muted"></p>
-      <div id="resultStats" class="stats"></div>
+  <div id="resultScreen" class="screen hidden">
+    <div class="card result-card">
+      <div class="result-emoji" id="resultEmoji">🎉</div>
+      <div class="result-title" id="resultTitle">Отлично!</div>
+      <div class="score-big" id="resultScore">0/0</div>
+      <div class="result-sub" id="resultSub"></div>
+      <div class="result-stats" id="resultStats"></div>
+      <div id="newAchBox" class="new-ach hidden"></div>
     </div>
-    <button onclick="shareResult()">📤 Поделиться результатом</button>
-    <button class="secondary" onclick="goHome()">В меню</button>
+    <button class="btn btn-primary" onclick="shareResult()">📤 Поделиться</button>
+    <button class="btn btn-secondary" onclick="playAgain()">🔄 Играть ещё</button>
+    <button class="btn btn-ghost" onclick="goHome()">🏠 В меню</button>
   </div>
-
-  <!-- Слот под рекламу (пока скрыт) -->
-  <div id="adSlot" class="hidden" style="text-align:center; margin-top:8px;"></div>
 </div>
 
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+if (tg) { try { tg.ready(); tg.expand(); } catch(e){} }
 
-// Хранилище: CloudStorage Telegram, если доступно, иначе localStorage
 const Store = {
-  get(k) { return localStorage.getItem(k); },
-  set(k, v) { localStorage.setItem(k, v); }
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 };
 
+/* ---------- ЗВУК ---------- */
+let soundOn = Store.get("quizSound") !== "0";
+let audioCtx = null;
+function playTone(freq, dur, type, vol, delay){
+  if(!soundOn) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    const t = audioCtx.currentTime + (delay || 0);
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type || "sine";
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol || 0.06, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }catch(e){}
+}
+function sfxCorrect(){ playTone(660,0.12,"sine",0.06); playTone(990,0.16,"sine",0.05,0.09); }
+function sfxWrong(){ playTone(200,0.22,"sawtooth",0.05); }
+function sfxClick(){ playTone(520,0.05,"sine",0.03); }
+function sfxWin(){ [523,659,784,1046].forEach((f,i)=>playTone(f,0.18,"sine",0.05,i*0.1)); }
+function toggleSound(){
+  soundOn = !soundOn;
+  Store.set("quizSound", soundOn ? "1" : "0");
+  updateSoundUI();
+  if(soundOn) sfxClick();
+}
+function updateSoundUI(){
+  const ic = soundOn ? "🔊" : "🔇";
+  const b1 = document.getElementById("soundBtn");
+  const b2 = document.getElementById("soundBtn2");
+  if(b1) b1.textContent = ic;
+  if(b2) b2.textContent = ic;
+}
+
+/* ---------- ВИБРАЦИЯ ---------- */
+function haptic(kind){
+  if(!tg || !tg.HapticFeedback) return;
+  try{
+    if(kind === "success" || kind === "error" || kind === "warning"){
+      tg.HapticFeedback.notificationOccurred(kind);
+    } else {
+      tg.HapticFeedback.impactOccurred(kind || "light");
+    }
+  }catch(e){}
+}
+
+/* ---------- БАЗА ВОПРОСОВ (105) ---------- */
 const POOL = [
-  // НАУКА
-  { cat:"Наука", q:"Сколько планет в Солнечной системе?", a:["7","8","9","10"], c:1, fact:"В 2006 году Плутон перевели в карликовые планеты, осталось 8." },
-  { cat:"Наука", q:"Какой газ преобладает в воздухе?", a:["Кислород","Азот","CO₂","Аргон"], c:1, fact:"Азота в воздухе около 78%, кислорода — 21%." },
-  { cat:"Наука", q:"Сколько костей у взрослого человека?", a:["180","206","230","250"], c:1, fact:"У новорождённого около 300 костей, часть срастается." },
-  { cat:"Наука", q:"Какой металл жидкий при комнатной температуре?", a:["Ртуть","Свинец","Олово","Алюминий"], c:0, fact:"Ртуть плавится при −39 °C." },
-  { cat:"Наука", q:"Какой витамин вырабатывается на солнце?", a:["A","B12","C","D"], c:3, fact:"Витамин D синтезируется в коже под УФ-лучами." },
-  { cat:"Наука", q:"Что измеряется в вольтах?", a:["Сила тока","Напряжение","Сопротивление","Мощность"], c:1, fact:"Вольт — единица электрического напряжения." },
-  { cat:"Наука", q:"Какой химический элемент обозначается Au?", a:["Серебро","Золото","Медь","Алюминий"], c:1, fact:"Au — от латинского aurum (золото)." },
+  /* НАУКА */
+  {cat:"Наука", q:"Сколько планет в Солнечной системе?", a:["7","8","9","10"], c:1, fact:"В 2006 году Плутон отнесли к карликовым планетам — осталось 8."},
+  {cat:"Наука", q:"Какой газ преобладает в воздухе?", a:["Кислород","Азот","Углекислый газ","Аргон"], c:1, fact:"Азота около 78%, кислорода — 21%."},
+  {cat:"Наука", q:"Сколько костей у взрослого человека?", a:["180","206","230","250"], c:1, fact:"У новорождённого около 300 костей, часть срастается со временем."},
+  {cat:"Наука", q:"Какой металл жидкий при комнатной температуре?", a:["Ртуть","Свинец","Олово","Алюминий"], c:0, fact:"Ртуть плавится при −39 °C."},
+  {cat:"Наука", q:"Какой витамин вырабатывается на солнце?", a:["A","B12","C","D"], c:3, fact:"Витамин D синтезируется в коже под действием УФ-лучей."},
+  {cat:"Наука", q:"Что измеряется в вольтах?", a:["Сила тока","Напряжение","Сопротивление","Мощность"], c:1, fact:"Вольт — единица электрического напряжения."},
+  {cat:"Наука", q:"Какой элемент обозначается символом Au?", a:["Серебро","Золото","Медь","Алюминий"], c:1, fact:"Au — от латинского aurum, «золото»."},
+  {cat:"Наука", q:"Какой газ растения поглощают при фотосинтезе?", a:["Кислород","Азот","Углекислый газ","Водород"], c:2, fact:"Фотосинтез превращает CO₂ и воду в глюкозу и кислород."},
+  {cat:"Наука", q:"Чему примерно равна скорость света?", a:["30 000 км/с","150 000 км/с","300 000 км/с","1 000 000 км/с"], c:2, fact:"Около 299 792 км/с в вакууме."},
+  {cat:"Наука", q:"Самое твёрдое природное вещество?", a:["Золото","Алмаз","Кварц","Гранит"], c:1, fact:"Алмаз — форма углерода, 10 баллов по шкале Мооса."},
+  {cat:"Наука", q:"Сколько камер в сердце человека?", a:["2","3","4","5"], c:2, fact:"Два предсердия и два желудочка."},
+  {cat:"Наука", q:"Какая единица измерения силы?", a:["Джоуль","Ньютон","Ватт","Паскаль"], c:1, fact:"Ньютон назван в честь Исаака Ньютона."},
+  {cat:"Наука", q:"Какую планету называют Красной?", a:["Венера","Марс","Юпитер","Меркурий"], c:1, fact:"Цвет Марсу придаёт оксид железа в грунте."},
+  {cat:"Наука", q:"Самый лёгкий химический элемент?", a:["Гелий","Водород","Литий","Кислород"], c:1, fact:"Водород — первый элемент таблицы Менделеева."},
+  {cat:"Наука", q:"Сколько хромосом в клетке человека?", a:["23","44","46","48"], c:2, fact:"46 хромосом — это 23 пары."},
 
-  // ГЕОГРАФИЯ
-  { cat:"География", q:"Столица Австралии?", a:["Сидней","Канберра","Мельбурн","Перт"], c:1, fact:"Канберра — компромисс между Сиднеем и Мельбурном." },
-  { cat:"География", q:"Самая длинная река в мире?", a:["Нил","Амазонка","Янцзы","Миссисипи"], c:1, fact:"Амазонка длиннее Нила и несёт больше воды, чем следующие 7 рек вместе." },
-  { cat:"География", q:"Какой океан самый большой?", a:["Атлантический","Индийский","Тихий","Северный Ледовитый"], c:2, fact:"Тихий океан занимает около трети поверхности Земли." },
-  { cat:"География", q:"Столица Канады?", a:["Торонто","Ванкувер","Оттава","Монреаль"], c:2, fact:"Оттава — четвёртый по величине город Канады." },
-  { cat:"География", q:"Самая высокая гора в мире?", a:["Эльбрус","Эверест","Килиманджаро","Монблан"], c:1, fact:"Высота Эвереста — около 8848 метров." },
-  { cat:"География", q:"Столица Японии?", a:["Осака","Киото","Токио","Хиросима"], c:2, fact:"Токио — самая населённая агломерация мира." },
-  { cat:"География", q:"Какое море самое солёное?", a:["Чёрное","Мёртвое","Красное","Средиземное"], c:1, fact:"В Мёртвом море солёность около 30–40%, там почти нет жизни." },
+  /* ГЕОГРАФИЯ */
+  {cat:"География", q:"Столица Австралии?", a:["Сидней","Канберра","Мельбурн","Перт"], c:1, fact:"Канберра — компромисс между Сиднеем и Мельбурном."},
+  {cat:"География", q:"Самая длинная река в мире?", a:["Нил","Амазонка","Янцзы","Миссисипи"], c:1, fact:"Амазонка длиннее Нила и несёт больше воды, чем несколько следующих рек вместе."},
+  {cat:"География", q:"Какой океан самый большой?", a:["Атлантический","Индийский","Тихий","Северный Ледовитый"], c:2, fact:"Тихий океан занимает около трети поверхности Земли."},
+  {cat:"География", q:"Столица Канады?", a:["Торонто","Ванкувер","Оттава","Монреаль"], c:2, fact:"Оттава — не самый большой город страны, но столица."},
+  {cat:"География", q:"Самая высокая гора в мире?", a:["Эльбрус","Эверест","Килиманджаро","Монблан"], c:1, fact:"Высота Эвереста — около 8848 метров."},
+  {cat:"География", q:"Столица Японии?", a:["Осака","Киото","Токио","Хиросима"], c:2, fact:"Токио — одна из крупнейших агломераций мира."},
+  {cat:"География", q:"Какое море самое солёное?", a:["Чёрное","Мёртвое","Красное","Средиземное"], c:1, fact:"Солёность Мёртвого моря достигает 30–40%."},
+  {cat:"География", q:"Самая большая страна по площади?", a:["Канада","Китай","Россия","США"], c:2, fact:"Россия занимает около 17,1 млн км²."},
+  {cat:"География", q:"Самая маленькая страна в мире?", a:["Монако","Ватикан","Сан-Марино","Лихтенштейн"], c:1, fact:"Площадь Ватикана — меньше 0,5 км²."},
+  {cat:"География", q:"Столица Италии?", a:["Милан","Рим","Неаполь","Венеция"], c:1, fact:"В Риме находится государство Ватикан."},
+  {cat:"География", q:"Самая большая жаркая пустыня?", a:["Гоби","Сахара","Калахари","Атакама"], c:1, fact:"Сахара — крупнейшая жаркая пустыня, почти как США."},
+  {cat:"География", q:"В какой стране пирамиды Гизы?", a:["Мексика","Египет","Судан","Перу"], c:1, fact:"Пирамида Хеопса — единственное сохранившееся чудо света."},
+  {cat:"География", q:"Самый маленький океан?", a:["Индийский","Атлантический","Северный Ледовитый","Южный"], c:2, fact:"Северный Ледовитый — самый маленький и самый холодный."},
+  {cat:"География", q:"Столица Германии?", a:["Мюнхен","Берлин","Гамбург","Кёльн"], c:1, fact:"Берлин стал столицей объединённой Германии в 1990 году."},
+  {cat:"География", q:"Самое глубокое озеро в мире?", a:["Байкал","Танганьика","Каспийское море","Верхнее"], c:0, fact:"Глубина Байкала — около 1642 метров."},
+  {cat:"География", q:"Какая страна НЕ находится в Южной Америке?", a:["Бразилия","Аргентина","Чили","Колумбия","Мексика"], c:4, fact:"Мексика расположена в Северной Америке."},
 
-  // ИСТОРИЯ
-  { cat:"История", q:"В каком году человек впервые полетел в космос?", a:["1957","1961","1969","1975"], c:1, fact:"12 апреля 1961 года — полёт Юрия Гагарина." },
-  { cat:"История", q:"В каком году распался СССР?", a:["1989","1990","1991","1992"], c:2, fact:"Беловежские соглашения подписаны в декабре 1991 года." },
-  { cat:"История", q:"В какой стране изобрели бумагу?", a:["Египет","Китай","Индия","Греция"], c:1, fact:"Бумагу в Китае делали ещё во II веке н.э." },
-  { cat:"История", q:"Кто изобрёл лампочку в привычном виде?", a:["Эдисон","Тесла","Фарадей","Ом"], c:0, fact:"Томас Эдисон запатентовал лампу накаливания в 1880 году." },
-  { cat:"История", q:"Какая цивилизация построила Мачу-Пикчу?", a:["Ацтеки","Инки","Майя","Ольмеки"], c:1, fact:"Мачу-Пикчу построили инки в XV веке в Перу." },
-  { cat:"История", q:"Кто был первым президентом США?", a:["Линкольн","Вашингтон","Джефферсон","Адамс"], c:1, fact:"Джордж Вашингтон стал президентом в 1789 году." },
+  /* ИСТОРИЯ */
+  {cat:"История", q:"В каком году человек впервые полетел в космос?", a:["1957","1961","1969","1975"], c:1, fact:"12 апреля 1961 года — полёт Юрия Гагарина."},
+  {cat:"История", q:"В каком году распался СССР?", a:["1989","1990","1991","1992"], c:2, fact:"Беловежские соглашения подписаны в декабре 1991 года."},
+  {cat:"История", q:"В какой стране изобрели бумагу?", a:["Египет","Китай","Индия","Греция"], c:1, fact:"В Китае бумагу делали уже во II веке н. э."},
+  {cat:"История", q:"Кто запатентовал лампу накаливания в привычном виде?", a:["Эдисон","Тесла","Фарадей","Ом"], c:0, fact:"Томас Эдисон получил патент в 1880 году."},
+  {cat:"История", q:"Какая цивилизация построила Мачу-Пикчу?", a:["Ацтеки","Инки","Майя","Ольмеки"], c:1, fact:"Мачу-Пикчу построили инки в XV веке на территории Перу."},
+  {cat:"История", q:"Кто был первым президентом США?", a:["Линкольн","Вашингтон","Джефферсон","Адамс"], c:1, fact:"Джордж Вашингтон стал президентом в 1789 году."},
+  {cat:"История", q:"Кто первым достиг Южного полюса?", a:["Роберт Скотт","Руаль Амундсен","Эрнест Шеклтон","Роберт Пири"], c:1, fact:"Амундсен достиг полюса 14 декабря 1911 года."},
+  {cat:"История", q:"В каком году началась Вторая мировая война?", a:["1914","1939","1941","1945"], c:1, fact:"1 сентября 1939 года Германия напала на Польшу."},
+  {cat:"История", q:"Кто первым ступил на Луну?", a:["Базз Олдрин","Нил Армстронг","Юрий Гагарин","Джон Гленн"], c:1, fact:"Это произошло 20 июля 1969 года в рамках миссии «Аполлон-11»."},
+  {cat:"История", q:"Какое чудо света сохранилось до наших дней?", a:["Висячие сады Семирамиды","Пирамида Хеопса","Колосс Родосский","Александрийский маяк"], c:1, fact:"Пирамида Хеопса — древнейшее и единственное сохранившееся чудо света."},
+  {cat:"История", q:"Кто написал «Капитал»?", a:["Ленин","Карл Маркс","Энгельс","Гегель"], c:1, fact:"Первый том «Капитала» вышел в 1867 году."},
+  {cat:"История", q:"Как называли рядовых воинов Древнего Рима?", a:["Гладиаторы","Легионеры","Центурионы","Плебеи"], c:1, fact:"Центурионы — командиры, легионеры — солдаты легиона."},
+  {cat:"История", q:"В каком году отменили крепостное право в России?", a:["1825","1861","1905","1917"], c:1, fact:"Манифест Александра II подписан 19 февраля 1861 года."},
+  {cat:"История", q:"Кто основал Санкт-Петербург?", a:["Иван Грозный","Пётр I","Екатерина II","Александр I"], c:1, fact:"Город основан в 1703 году."},
+  {cat:"История", q:"Самая большая империя по площади в истории?", a:["Римская","Монгольская","Британская","Российская"], c:2, fact:"Британская империя на пике занимала около четверти суши."},
 
-  // КУЛЬТУРА / КИНО
-  { cat:"Культура", q:"Кто написал «Войну и мир»?", a:["Достоевский","Толстой","Чехов","Гоголь"], c:1, fact:"Толстой писал роман около 6 лет." },
-  { cat:"Культура", q:"Кто написал «Евгения Онегина»?", a:["Лермонтов","Пушкин","Тургенев","Некрасов"], c:1, fact:"Пушкин работал над романом более 7 лет." },
-  { cat:"Культура", q:"Кто написал «Гарри Поттера»?", a:["Толкин","Джоан Роулинг","Стивен Кинг","Джордж Мартин"], c:1, fact:"Первую книгу Роулинг писала в кафе в Эдинбурге." },
-  { cat:"Культура", q:"В каком городе находится Эйфелева башня?", a:["Лондон","Рим","Париж","Берлин"], c:2, fact:"Башню построили к выставке 1889 года и хотели снести через 20 лет." },
-  { cat:"Культура", q:"Сколько цветов в радуге?", a:["5","6","7","8"], c:2, fact:"Семь цветов выделил Ньютон по аналогии с семью нотами." },
-  { cat:"Культура", q:"Кто автор картины «Звёздная ночь»?", a:["Моне","Ван Гог","Пикассо","Дали"], c:1, fact:"Ван Гог написал её в 1889 году в лечебнице." },
-  { cat:"Культура", q:"Кто написал «Мастера и Маргариту»?", a:["Булгаков","Пастернак","Солженицын","Набоков"], c:0, fact:"Роман опубликовали только через 26 лет после смерти автора." },
+  /* КУЛЬТУРА */
+  {cat:"Культура", q:"Кто написал «Войну и мир»?", a:["Достоевский","Толстой","Чехов","Гоголь"], c:1, fact:"Толстой работал над романом около шести лет."},
+  {cat:"Культура", q:"Кто написал «Евгения Онегина»?", a:["Лермонтов","Пушкин","Тургенев","Некрасов"], c:1, fact:"Пушкин работал над романом более семи лет."},
+  {cat:"Культура", q:"Кто написал «Гарри Поттера»?", a:["Толкин","Джоан Роулинг","Стивен Кинг","Джордж Мартин"], c:1, fact:"Первую книгу Роулинг написала в кафе в Эдинбурге."},
+  {cat:"Культура", q:"В каком городе находится Эйфелева башня?", a:["Лондон","Рим","Париж","Берлин"], c:2, fact:"Башню построили к Всемирной выставке 1889 года."},
+  {cat:"Культура", q:"Сколько цветов в радуге?", a:["5","6","7","8"], c:2, fact:"Семь цветов выделил Ньютон по аналогии с семью нотами."},
+  {cat:"Культура", q:"Кто автор картины «Звёздная ночь»?", a:["Клод Моне","Винсент Ван Гог","Пабло Пикассо","Сальвадор Дали"], c:1, fact:"Ван Гог написал её в 1889 году, находясь в лечебнице."},
+  {cat:"Культура", q:"Кто написал «Мастера и Маргариту»?", a:["Михаил Булгаков","Борис Пастернак","Александр Солженицын","Владимир Набоков"], c:0, fact:"Роман опубликовали только через 26 лет после смерти автора."},
+  {cat:"Культура", q:"Кто автор «Ромео и Джульетты»?", a:["Чарльз Диккенс","Уильям Шекспир","Оскар Уайльд","Джордж Байрон"], c:1, fact:"Трагедия написана в 1590-х годах."},
+  {cat:"Культура", q:"Сколько клавиш у стандартного фортепиано?", a:["66","76","88","96"], c:2, fact:"88 клавиш: 52 белых и 36 чёрных."},
+  {cat:"Культура", q:"Кто написал «Преступление и наказание»?", a:["Толстой","Достоевский","Чехов","Тургенев"], c:1, fact:"Роман публиковался в журнале в 1866 году."},
+  {cat:"Культура", q:"Картина Леонардо да Винчи с загадочной улыбкой?", a:["Тайная вечеря","Мона Лиза","Рождение Венеры","Девушка с жемчужной серёжкой"], c:1, fact:"«Мона Лиза» хранится в Лувре."},
+  {cat:"Культура", q:"Кто снял «Начало» и «Интерстеллар»?", a:["Стивен Спилберг","Кристофер Нолан","Квентин Тарантино","Джеймс Кэмерон"], c:1, fact:"Нолан известен сложными сюжетами и практическими эффектами."},
+  {cat:"Культура", q:"Сколько струн у классической гитары?", a:["4","5","6","7"], c:2, fact:"Стандартный строй — E A D G B E."},
+  {cat:"Культура", q:"Кто написал музыку к «Лебединому озеру»?", a:["Рахманинов","Чайковский","Прокофьев","Стравинский"], c:1, fact:"Премьера балета состоялась в 1877 году."},
+  {cat:"Культура", q:"Какого цвета НЕТ в радуге?", a:["Красный","Оранжевый","Розовый","Зелёный","Фиолетовый"], c:2, fact:"Розовый — оттенок, в спектре его нет."},
 
-  // РАЗНОЕ
-  { cat:"Разное", q:"Какое животное самое быстрое на суше?", a:["Лев","Гепард","Антилопа","Лошадь"], c:1, fact:"Гепард разгоняется до 100 км/ч за 3 секунды." },
-  { cat:"Разное", q:"Сколько ног у паука?", a:["6","8","10","12"], c:1, fact:"У пауков 8 ног, у насекомых — 6." },
-  { cat:"Разное", q:"Сколько игроков в футбольной команде на поле?", a:["9","10","11","12"], c:2, fact:"Включая вратаря — 11 игроков." },
-  { cat:"Разное", q:"Какой язык самый распространённый по числу носителей?", a:["Английский","Китайский","Испанский","Хинди"], c:1, fact:"Китайский — родной более чем для 900 млн человек." },
-  { cat:"Разное", q:"Сколько минут в сутках?", a:["1200","1440","1600","1800"], c:1, fact:"24 × 60 = 1440 минут." },
-  { cat:"Разное", q:"Какая планета ближе всего к Солнцу?", a:["Венера","Земля","Меркурий","Марс"], c:2, fact:"Меркурий делает оборот вокруг Солнца за 88 земных суток." },
-  { cat:"Разное", q:"Что означает «ОК» в переписке?", a:["Окей","Ошибочный код","Отличная команда","Ноль ошибок"], c:0, fact:"Есть версия, что OK появилось в США в XIX веке как шутливое «oll korrect»." }
+  /* ТЕХНОЛОГИИ */
+  {cat:"Технологии", q:"Что означает аббревиатура WWW?", a:["World Wide Web","Web World Wide","Wide Web World","World Web Wide"], c:0, fact:"World Wide Web придумал Тим Бернерс-Ли в 1989 году."},
+  {cat:"Технологии", q:"Кто основал Apple вместе со Стивом Возняком?", a:["Билл Гейтс","Стив Джобс","Марк Цукерберг","Илон Маск"], c:1, fact:"Компания основана в 1976 году."},
+  {cat:"Технологии", q:"Какая компания разработала Android?", a:["Apple","Google","Microsoft","Samsung"], c:1, fact:"Google купила Android Inc. в 2005 году."},
+  {cat:"Технологии", q:"Что означает «ИИ»?", a:["Интернет-интерфейс","Искусственный интеллект","Информационная интеграция","Игровой интерфейс"], c:1, fact:"ИИ — модели и алгоритмы, имитирующие интеллектуальные задачи."},
+  {cat:"Технологии", q:"В каком году вышел первый iPhone?", a:["2005","2007","2009","2010"], c:1, fact:"Первый iPhone представили в январе 2007 года."},
+  {cat:"Технологии", q:"Какой язык программирования назван в честь комедийной группы?", a:["Java","Python","Ruby","Go"], c:1, fact:"Название — отсылка к «Монти Пайтону»."},
+  {cat:"Технологии", q:"Что такое браузер?", a:["Игра","Программа для просмотра сайтов","Вирус","Тип файла"], c:1, fact:"Chrome, Safari, Firefox — примеры браузеров."},
+  {cat:"Технологии", q:"Самая маленькая единица информации?", a:["Байт","Бит","Килобайт","Мегабайт"], c:1, fact:"В одном байте 8 бит."},
+  {cat:"Технологии", q:"Сколько байт в одном килобайте (по классике)?", a:["100","1000","1024","2048"], c:2, fact:"В двоичной системе 1 КБ = 1024 байта."},
+  {cat:"Технологии", q:"Кто создал Facebook?", a:["Илон Маск","Марк Цукерберг","Джек Дорси","Павел Дуров"], c:1, fact:"Цукерберг запустил Facebook в 2004 году."},
+  {cat:"Технологии", q:"Как называют вредоносную программу, требующую выкуп за расшифровку файлов?", a:["Троян","Червь","Вымогатель","Шпион"], c:2, fact:"Ransomware шифрует данные и требует оплату."},
+  {cat:"Технологии", q:"Что означает Wi-Fi?", a:["Проводная сеть","Беспроводная сеть","Тип кабеля","Спутниковая связь"], c:1, fact:"Wi-Fi — технология беспроводных локальных сетей."},
+  {cat:"Технологии", q:"Какой формат файла обычно используется для изображений?", a:["MP3","PNG","DOCX","EXE"], c:1, fact:"PNG поддерживает прозрачность и сжатие без потерь."},
+  {cat:"Технологии", q:"Кто считается первым программистом в истории?", a:["Ада Лавлейс","Грейс Хоппер","Маргарет Гамильтон","Кэтрин Джонсон"], c:0, fact:"Ада Лавлейс описала алгоритм для машины Бэббиджа в 1840-х."},
+  {cat:"Технологии", q:"Какая компания НЕ производит смартфоны?", a:["Samsung","Xiaomi","NVIDIA","Apple","Huawei"], c:2, fact:"NVIDIA делает видеокарты и чипы, но не смартфоны."},
+
+  /* СПОРТ */
+  {cat:"Спорт", q:"Сколько игроков в футбольной команде на поле?", a:["9","10","11","12"], c:2, fact:"Включая вратаря — 11 игроков."},
+  {cat:"Спорт", q:"Как часто проводятся летние Олимпийские игры?", a:["Раз в 2 года","Раз в 3 года","Раз в 4 года","Раз в 5 лет"], c:2, fact:"Современные Олимпиады проводятся раз в четыре года."},
+  {cat:"Спорт", q:"В какой стране зародился современный футбол?", a:["Бразилия","Англия","Италия","Испания"], c:1, fact:"Футбольная ассоциация Англии основана в 1863 году."},
+  {cat:"Спорт", q:"Сколько сетов нужно выиграть в мужском теннисе на турнирах Большого шлема?", a:["1","2","3","4"], c:2, fact:"Играют до трёх побед в сетах (best of 5)."},
+  {cat:"Спорт", q:"Как называется катание на доске по волнам?", a:["Сноуборд","Сёрфинг","Скейтборд","Вейкборд"], c:1, fact:"Сёрфинг зародился на Гавайях."},
+  {cat:"Спорт", q:"Какой вид спорта называют «королевой спорта»?", a:["Гимнастика","Лёгкая атлетика","Плавание","Фигурное катание"], c:1, fact:"Лёгкая атлетика включает бег, прыжки и метания."},
+  {cat:"Спорт", q:"Сколько минут длится футбольный матч без добавленного времени?", a:["60","80","90","120"], c:2, fact:"Два тайма по 45 минут."},
+  {cat:"Спорт", q:"Кто установил мировой рекорд на 100 метров?", a:["Карл Льюис","Усэйн Болт","Тайсон Гэй","Асафа Пауэлл"], c:1, fact:"9,58 секунды — рекорд Болта с 2009 года."},
+  {cat:"Спорт", q:"В каком виде спорта есть термин «нокаут»?", a:["Бокс","Фехтование","Плавание","Шахматы"], c:0, fact:"Нокаут — победа при неспособности соперника продолжить бой."},
+  {cat:"Спорт", q:"Сколько игроков одной команды на площадке в баскетболе?", a:["4","5","6","7"], c:1, fact:"Пять игроков: разыгрывающий, атакующий, лёгкий, тяжёлый, центровой."},
+  {cat:"Спорт", q:"Самая престижная велогонка мира?", a:["Джиро д’Италия","Тур де Франс","Вуэльта","Париж–Рубе"], c:1, fact:"Тур де Франс проводится с 1903 года."},
+  {cat:"Спорт", q:"Сколько колец на олимпийском флаге?", a:["3","4","5","6"], c:2, fact:"Пять колец символизируют пять континентов."},
+  {cat:"Спорт", q:"Какой вид спорта связан с «Большим шлемом»?", a:["Гольф","Теннис","Боулинг","Регби"], c:1, fact:"Четыре турнира Большого шлема: Australian Open, Ролан Гаррос, Уимблдон, US Open."},
+  {cat:"Спорт", q:"Кто получил больше всех «Золотых мячей»?", a:["Криштиану Роналду","Лионель Месси","Пеле","Диего Марадона"], c:1, fact:"У Месси восемь «Золотых мячей»."},
+
+  /* РАЗНОЕ */
+  {cat:"Разное", q:"Самое быстрое животное на суше?", a:["Лев","Гепард","Антилопа","Лошадь"], c:1, fact:"Гепард разгоняется до 100 км/ч за 3 секунды."},
+  {cat:"Разное", q:"Сколько ног у паука?", a:["6","8","10","12"], c:1, fact:"У пауков 8 ног, у насекомых — 6."},
+  {cat:"Разное", q:"Сколько дней в високосном году?", a:["365","366","367","364"], c:1, fact:"Добавляется 29 февраля."},
+  {cat:"Разное", q:"Самый распространённый родной язык в мире?", a:["Английский","Китайский","Испанский","Хинди"], c:1, fact:"Китайский — родной для более чем 900 млн человек."},
+  {cat:"Разное", q:"Сколько минут в сутках?", a:["1200","1440","1600","1800"], c:1, fact:"24 × 60 = 1440 минут."},
+  {cat:"Разное", q:"Какая планета ближе всего к Солнцу?", a:["Венера","Земля","Меркурий","Марс"], c:2, fact:"Меркурий совершает оборот вокруг Солнца за 88 земных суток."},
+  {cat:"Разное", q:"Сколько зубов у взрослого человека без зубов мудрости?", a:["24","28","32","36"], c:1, fact:"С зубами мудрости — 32."},
+  {cat:"Разное", q:"Какой знак зодиака идёт после Овна?", a:["Близнецы","Телец","Рак","Лев"], c:1, fact:"Порядок: Овен, Телец, Близнецы..."},
+  {cat:"Разное", q:"Что тяжелее: 1 кг железа или 1 кг ваты?", a:["Железо","Вата","Одинаково","Зависит от погоды"], c:2, fact:"Оба весят ровно 1 килограмм."},
+  {cat:"Разное", q:"Сколько сердец у осьминога?", a:["1","2","3","4"], c:2, fact:"Три сердца и голубая кровь."},
+  {cat:"Разное", q:"Какая птица не умеет летать?", a:["Пингвин","Орёл","Воробей","Голубь"], c:0, fact:"Пингвины отлично плавают, но не летают."},
+  {cat:"Разное", q:"Сколько сторон у куба?", a:["4","6","8","12"], c:1, fact:"У куба 6 граней, 12 рёбер и 8 вершин."},
+  {cat:"Разное", q:"Что из этого НЕ является планетой?", a:["Марс","Венера","Луна","Юпитер","Сатурн"], c:2, fact:"Луна — спутник Земли."},
+  {cat:"Разное", q:"Какой цвет получится при смешении синего и жёлтого?", a:["Зелёный","Оранжевый","Фиолетовый","Коричневый","Серый"], c:0, fact:"Синий + жёлтый = зелёный."},
+  {cat:"Разное", q:"Сколько лап у насекомых?", a:["4","6","8","10"], c:1, fact:"У насекомых шесть ног."}
 ];
 
-function shuffle(arr) {
+const CATS = ["Наука","География","История","Культура","Технологии","Спорт","Разное"];
+const CAT_ICONS = {"Наука":"🔬","География":"🌍","История":"🏛️","Культура":"🎭","Технологии":"💻","Спорт":"⚽","Разное":"🎲"};
+
+const ACHIEVEMENTS = [
+  {id:"first", icon:"👣", title:"Первый шаг", desc:"Сыграть первую игру", check:(s)=> s.games>=1},
+  {id:"perfect", icon:"🌟", title:"Идеально", desc:"5/5 в викторине дня", check:(s,r)=> r.mode==="daily" && r.score===5},
+  {id:"streak3", icon:"🔥", title:"На волне", desc:"Стрик 3 дня", check:(s)=> s.streak>=3},
+  {id:"streak7", icon:"🏆", title:"Неделя огня", desc:"Стрик 7 дней", check:(s)=> s.streak>=7},
+  {id:"marathon10", icon:"🚀", title:"Марафонец", desc:"10+ очков в марафоне", check:(s,r)=> r.mode==="marathon" && r.score>=10},
+  {id:"blitz15", icon:"⚡", title:"Скорострел", desc:"15+ в блице", check:(s,r)=> r.mode==="blitz" && r.score>=15},
+  {id:"answers100", icon:"💯", title:"Сотня", desc:"100 ответов", check:(s)=> s.totalAnswered>=100},
+  {id:"acc80", icon:"🎯", title:"Снайпер", desc:"Точность 80%+ (20+ ответов)", check:(s)=> s.totalAnswered>=20 && s.totalCorrect/s.totalAnswered>=0.8}
+];
+
+/* ---------- RNG / SHUFFLE ---------- */
+function shuffle(arr){
   const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function seededShuffle(arr, rng){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(rng()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
   }
   return a;
 }
 
-const state = {
-  mode: "daily", // daily | marathon | category
-  category: "",
-  questions: [],
-  current: 0,
-  score: 0,
-  lives: 3,
-  answered: false,
-  timer: null,
-  timeLeft: 15
-};
-
-function getStats() {
-  return {
-    streak: parseInt(Store.get("quizStreak") || "0"),
-    best: parseInt(Store.get("quizBest") || "0"),
-    totalAnswered: parseInt(Store.get("quizTotal") || "0"),
-    totalCorrect: parseInt(Store.get("quizCorrect") || "0"),
-    games: parseInt(Store.get("quizGames") || "0")
-  };
+function prepareQuestions(list, rng){
+  const shuf = arr => rng ? seededShuffle(arr, rng) : shuffle(arr);
+  return list.map(item => {
+    const correctText = item.a[item.c];
+    const a = shuf(item.a);
+    return {cat:item.cat, q:item.q, a, c:a.indexOf(correctText), fact:item.fact || ""};
+  });
 }
 
-function saveStats(s) {
+function getDailyQuestions(){
+  const d = new Date();
+  const seed = d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
+  const rng = mulberry32(seed);
+  const picked = seededShuffle(POOL, rng).slice(0,5);
+  return prepareQuestions(picked, rng);
+}
+
+/* ---------- СТАТИСТИКА ---------- */
+function getStats(){
+  let ach = [];
+  try { ach = JSON.parse(Store.get("quizAch") || "[]") || []; } catch(e){ ach = []; }
+  if(!Array.isArray(ach)) ach = [];
+  return {
+    streak: +Store.get("quizStreak") || 0,
+    bestDaily: +Store.get("quizBestDaily") || 0,
+    bestMarathon: +Store.get("quizBestMarathon") || 0,
+    bestBlitz: +Store.get("quizBestBlitz") || 0,
+    totalAnswered: +Store.get("quizTotal") || 0,
+    totalCorrect: +Store.get("quizCorrect") || 0,
+    games: +Store.get("quizGames") || 0,
+    ach
+  };
+}
+function saveStats(s){
   Store.set("quizStreak", s.streak);
-  Store.set("quizBest", s.best);
+  Store.set("quizBestDaily", s.bestDaily);
+  Store.set("quizBestMarathon", s.bestMarathon);
+  Store.set("quizBestBlitz", s.bestBlitz);
   Store.set("quizTotal", s.totalAnswered);
   Store.set("quizCorrect", s.totalCorrect);
   Store.set("quizGames", s.games);
+  Store.set("quizAch", JSON.stringify(s.ach || []));
 }
 
-function updateHome() {
+/* ---------- СОСТОЯНИЕ ИГРЫ ---------- */
+const state = {
+  mode:null, category:"", questions:[], current:0, score:0, lives:3, attempted:0,
+  answered:false, finished:false, timer:null, autoNext:null, timeLeft:15, blitzLeft:60
+};
+
+function clearTimers(){
+  if(state.timer){ clearInterval(state.timer); state.timer = null; }
+  if(state.autoNext){ clearTimeout(state.autoNext); state.autoNext = null; }
+}
+function resetSession(){
+  clearTimers();
+  state.current = 0;
+  state.score = 0;
+  state.lives = 3;
+  state.attempted = 0;
+  state.answered = false;
+  state.finished = false;
+  state.timeLeft = 15;
+  state.blitzLeft = 60;
+}
+
+/* ---------- НАВИГАЦИЯ ---------- */
+function showScreen(id){
+  ["homeScreen","quizScreen","resultScreen"].forEach(s=>{
+    const el = document.getElementById(s);
+    el.classList.toggle("hidden", s !== id);
+  });
+  const el = document.getElementById(id);
+  el.classList.remove("screen");
+  void el.offsetWidth;
+  el.classList.add("screen");
+}
+
+function animateEl(el, name){
+  el.style.animation = "none";
+  void el.offsetWidth;
+  el.style.animation = name + " .32s ease";
+}
+
+/* ---------- ГЛАВНЫЙ ЭКРАН ---------- */
+function updateHome(){
   const s = getStats();
-  document.getElementById("streakLine").textContent = `🔥 Стрик: ${s.streak} дн.`;
-  const acc = s.totalAnswered ? Math.round((s.totalCorrect / s.totalAnswered) * 100) : 0;
-  document.getElementById("statsBox").innerHTML = `
-    <span class="badge">🏆 Рекорд: ${s.best}</span>
-    <span class="badge">🎮 Игр: ${s.games}</span>
-    <span class="badge">✅ Точность: ${acc}%</span>
-    <span class="badge">📊 Ответов: ${s.totalAnswered}</span>
-  `;
+  document.getElementById("streakNum").textContent = s.streak;
   const today = new Date().toDateString();
-  const dailyBtn = document.getElementById("dailyBtn");
-  if (Store.get("quizDailyDone") === today) {
-    dailyBtn.textContent = "✅ Викторина дня пройдена (сыграть ещё)";
-  } else {
-    dailyBtn.textContent = "🎯 Викторина дня (5 вопросов)";
-  }
+  const doneToday = Store.get("quizDailyDone") === today;
+
+  document.getElementById("dailyBtnText").textContent = doneToday
+    ? "✅ Пройдено — сыграть ещё"
+    : "🎯 Играть";
+  document.getElementById("dailyNote").textContent = doneToday
+    ? "Стрик продлён 🔥 Возвращайся завтра"
+    : "5 вопросов • одинаковые для всех • стрик 🔥";
+
+  const acc = s.totalAnswered ? Math.round((s.totalCorrect / s.totalAnswered) * 100) : 0;
+  const chips = [
+    ["🔥", s.streak, "Стрик"],
+    ["🎯", acc + "%", "Точность"],
+    ["🎮", s.games, "Игр"],
+    ["✅", s.totalAnswered, "Ответов"],
+    ["🏆", s.bestMarathon, "Марафон"],
+    ["⚡", s.bestBlitz, "Блиц"]
+  ];
+  document.getElementById("statsBox").innerHTML = chips.map(([ic,val,label])=>`
+    <div class="stat-chip">
+      <div class="stat-val">${ic} ${val}</div>
+      <div class="stat-label">${label}</div>
+    </div>
+  `).join("");
+
+  document.getElementById("achCount").textContent = `${s.ach.length}/${ACHIEVEMENTS.length}`;
+  document.getElementById("achGrid").innerHTML = ACHIEVEMENTS.map(a=>{
+    const un = s.ach.includes(a.id);
+    return `<div class="ach-item ${un ? "unlocked" : ""}" title="${a.desc}">
+      <div class="ach-icon">${a.icon}</div>
+      <div class="ach-name">${a.title}</div>
+    </div>`;
+  }).join("");
 }
 
-function buildCategories() {
-  const cats = [...new Set(POOL.map(q => q.cat))];
+function buildCategories(){
   const grid = document.getElementById("catGrid");
   grid.innerHTML = "";
-  cats.forEach(cat => {
+  CATS.forEach(cat=>{
     const b = document.createElement("button");
-    b.textContent = cat;
-    b.className = "secondary";
-    b.onclick = () => startCategory(cat);
+    b.className = "cat-btn";
+    b.innerHTML = `<span class="ci">${CAT_ICONS[cat] || "❓"}</span><span>${cat}</span>`;
+    b.onclick = ()=> startCategory(cat);
     grid.appendChild(b);
   });
 }
 
-function prepareQuestions(list) {
-  return list.map(item => {
-    const correctText = item.a[item.c];
-    const a = shuffle(item.a);
-    return { q: item.q, a, c: a.indexOf(correctText), fact: item.fact || "" };
-  });
-}
-
-function startDaily() {
+/* ---------- СТАРТ РЕЖИМОВ ---------- */
+function startDaily(){
+  resetSession();
   state.mode = "daily";
-  state.score = 0;
-  state.lives = 3;
-  state.current = 0;
-  state.questions = prepareQuestions(shuffle(POOL).slice(0, 5));
+  state.questions = getDailyQuestions();
   showQuiz();
 }
-
-function startMarathon() {
+function startMarathon(){
+  resetSession();
   state.mode = "marathon";
-  state.score = 0;
-  state.lives = 3;
-  state.current = 0;
-  state.questions = prepareQuestions(shuffle(POOL).slice(0, 20));
+  state.questions = prepareQuestions(shuffle(POOL).slice(0, 25));
   showQuiz();
 }
-
-function startCategory(cat) {
+function startBlitz(){
+  resetSession();
+  state.mode = "blitz";
+  state.questions = prepareQuestions(shuffle(POOL));
+  showQuiz();
+}
+function startCategory(cat){
+  resetSession();
   state.mode = "category";
   state.category = cat;
-  state.score = 0;
-  state.lives = 3;
-  state.current = 0;
-  const list = POOL.filter(q => q.cat === cat);
+  const list = POOL.filter(q=> q.cat === cat);
   state.questions = prepareQuestions(shuffle(list).slice(0, Math.min(10, list.length)));
   showQuiz();
 }
 
-function showQuiz() {
-  document.getElementById("homeScreen").classList.add("hidden");
-  document.getElementById("resultScreen").classList.add("hidden");
-  document.getElementById("quizScreen").classList.remove("hidden");
+function showQuiz(){
+  showScreen("quizScreen");
+  document.getElementById("factBox").classList.add("hidden");
+  document.getElementById("nextBtn").classList.add("hidden");
+  resetTimerBar();
+  if(state.mode === "blitz"){
+    startBlitzTimer();
+  }
   renderQuestion();
 }
 
-function renderQuestion() {
+/* ---------- ТАЙМЕРЫ ---------- */
+function resetTimerBar(){
+  const fill = document.getElementById("timerFill");
+  fill.classList.remove("low");
+  fill.style.transition = "none";
+  fill.style.width = "100%";
+  void fill.offsetWidth;
+  fill.style.transition = "width 1s linear";
+}
+
+function startQuestionTimer(){
   clearInterval(state.timer);
-  state.answered = false;
   state.timeLeft = 15;
+  resetTimerBar();
+  state.timer = setInterval(()=>{
+    if(state.finished) return;
+    state.timeLeft--;
+    const fill = document.getElementById("timerFill");
+    fill.style.width = Math.max(0, state.timeLeft / 15 * 100) + "%";
+    if(state.timeLeft <= 5) fill.classList.add("low");
+    if(state.timeLeft <= 0){
+      clearInterval(state.timer);
+      if(!state.answered) answer(-1);
+    }
+  }, 1000);
+}
+
+function startBlitzTimer(){
+  clearInterval(state.timer);
+  state.blitzLeft = 60;
+  updateBlitzUI();
+  state.timer = setInterval(()=>{
+    if(state.finished) return;
+    state.blitzLeft--;
+    updateBlitzUI();
+    if(state.blitzLeft <= 0){
+      clearInterval(state.timer);
+      finish("time");
+    }
+  }, 1000);
+}
+function updateBlitzUI(){
+  const fill = document.getElementById("timerFill");
+  fill.style.width = Math.max(0, state.blitzLeft / 60 * 100) + "%";
+  if(state.blitzLeft <= 10) fill.classList.add("low");
+  updateProgress();
+}
+
+/* ---------- ВОПРОС ---------- */
+function updateProgress(){
+  let txt = "";
+  if(state.mode === "daily"){
+    txt = `🎯 Викторина дня • ${state.current+1}/${state.questions.length}`;
+  } else if(state.mode === "marathon"){
+    txt = `♾️ Марафон • ${state.current+1} • ❤️ ${Math.max(0, state.lives)}`;
+  } else if(state.mode === "category"){
+    txt = `${CAT_ICONS[state.category] || ""} ${state.category} • ${state.current+1}/${state.questions.length}`;
+  } else if(state.mode === "blitz"){
+    txt = `⚡ Блиц • ${Math.max(0, state.blitzLeft)}с • Счёт: ${state.score}`;
+  }
+  document.getElementById("progress").textContent = txt;
+}
+
+function renderQuestion(){
+  state.answered = false;
   const item = state.questions[state.current];
-  document.getElementById("progress").textContent =
-    state.mode === "marathon"
-      ? `Вопрос ${state.current + 1} • ❤️ ${state.lives}`
-      : `${state.mode === "daily" ? "Викторина дня" : state.category} • ${state.current + 1}/${state.questions.length}`;
-  document.getElementById("question").textContent = item.q;
+  updateProgress();
+
+  const qEl = document.getElementById("question");
+  qEl.textContent = item.q;
+  animateEl(qEl, "pop");
+
   document.getElementById("factBox").classList.add("hidden");
   document.getElementById("nextBtn").classList.add("hidden");
 
   const box = document.getElementById("answers");
   box.innerHTML = "";
-  item.a.forEach((ans, i) => {
+  const letters = ["A","B","C","D","E","F"];
+  item.a.forEach((ans, i)=>{
     const b = document.createElement("button");
-    b.textContent = ans;
-    b.onclick = () => answer(i);
+    b.className = "answer";
+    b.style.setProperty("--i", i);
+    b.innerHTML = `<span class="letter">${letters[i] || i+1}</span><span>${ans}</span>`;
+    b.onclick = ()=> answer(i);
     box.appendChild(b);
   });
 
-  const fill = document.getElementById("timerFill");
-  fill.style.width = "100%";
-  state.timer = setInterval(() => {
-    state.timeLeft--;
-    fill.style.width = (state.timeLeft / 15 * 100) + "%";
-    if (state.timeLeft <= 0) {
-      clearInterval(state.timer);
-      if (!state.answered) answer(-1);
-    }
-  }, 1000);
+  if(state.mode !== "blitz"){
+    startQuestionTimer();
+  } else {
+    updateProgress();
+  }
 }
 
-function answer(i) {
-  if (state.answered) return;
+function answer(i){
+  if(state.answered || state.finished) return;
   state.answered = true;
-  clearInterval(state.timer);
-  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+  state.attempted++;
+  if(state.mode !== "blitz") clearInterval(state.timer);
 
   const item = state.questions[state.current];
-  const btns = document.querySelectorAll("#answers button");
-  btns.forEach(b => b.disabled = true);
+  const btns = document.querySelectorAll("#answers .answer");
+  btns.forEach(b=> b.disabled = true);
 
   const s = getStats();
   s.totalAnswered++;
+  const correct = (i === item.c);
 
-  if (i === item.c) {
+  if(correct){
     btns[i].classList.add("correct");
     state.score++;
     s.totalCorrect++;
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    sfxCorrect();
+    haptic("success");
   } else {
-    if (i >= 0) btns[i].classList.add("wrong");
+    if(i >= 0) btns[i].classList.add("wrong");
     btns[item.c].classList.add("correct");
-    state.lives--;
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+    if(state.mode === "marathon") state.lives--;
+    sfxWrong();
+    haptic("error");
   }
   saveStats(s);
+  updateProgress();
 
-  if (item.fact) {
-    const fb = document.getElementById("factBox");
-    fb.textContent = "💡 " + item.fact;
-    fb.classList.remove("hidden");
+  if(state.mode === "blitz"){
+    state.autoNext = setTimeout(()=> nextQuestion(), 480);
+  } else {
+    if(item.fact){
+      const fb = document.getElementById("factBox");
+      fb.textContent = "💡 " + item.fact;
+      fb.classList.remove("hidden");
+      animateEl(fb, "slideUp");
+    }
+    const nb = document.getElementById("nextBtn");
+    nb.classList.remove("hidden");
+    animateEl(nb, "slideUp");
   }
-  document.getElementById("nextBtn").classList.remove("hidden");
 }
 
-function nextQuestion() {
-  if (state.mode === "marathon" && state.lives <= 0) {
-    return finish("lives");
+function nextQuestion(){
+  if(state.finished) return;
+  if(state.autoNext){ clearTimeout(state.autoNext); state.autoNext = null; }
+
+  if(state.mode === "marathon" && state.lives <= 0){
+    finish("lives");
+    return;
   }
   state.current++;
-  if (state.current >= state.questions.length) {
+  if(state.current >= state.questions.length){
     finish("end");
   } else {
     renderQuestion();
   }
 }
 
-function finish(reason) {
-  clearInterval(state.timer);
-  document.getElementById("quizScreen").classList.add("hidden");
-  document.getElementById("resultScreen").classList.remove("hidden");
+/* ---------- ФИНИШ ---------- */
+function finish(reason){
+  if(state.finished) return;
+  state.finished = true;
+  clearTimers();
 
-  const total = state.mode === "marathon" ? state.current : state.questions.length;
-  const s = getStats();
+  const mode = state.mode;
+  const score = state.score;
+  const attempted = state.attempted;
+  const acc = attempted ? Math.round(score / attempted * 100) : 0;
+  const questionsTotal = state.questions.length;
+
+  let s = getStats();
   s.games++;
-  if (state.score > s.best) s.best = state.score;
 
   const today = new Date().toDateString();
-  if (state.mode === "daily") {
+  if(mode === "daily"){
     const last = Store.get("quizLast");
     const yest = new Date(Date.now() - 86400000).toDateString();
-    if (last !== today) {
+    if(last !== today){
       s.streak = (last === yest) ? s.streak + 1 : 1;
       Store.set("quizLast", today);
     }
     Store.set("quizDailyDone", today);
+    if(score > s.bestDaily) s.bestDaily = score;
   }
+  if(mode === "marathon" && score > s.bestMarathon) s.bestMarathon = score;
+  if(mode === "blitz" && score > s.bestBlitz) s.bestBlitz = score;
+
+  const resultInfo = {mode, score, attempted, total: questionsTotal, accuracy: acc};
+  const newAch = [];
+  ACHIEVEMENTS.forEach(a=>{
+    if(!s.ach.includes(a.id)){
+      let ok = false;
+      try { ok = !!a.check(s, resultInfo); } catch(e){ ok = false; }
+      if(ok){
+        s.ach.push(a.id);
+        newAch.push(a);
+      }
+    }
+  });
   saveStats(s);
 
-  document.getElementById("resultTitle").textContent =
-    reason === "lives"
-      ? `💔 Жизни кончились! Счёт: ${state.score}`
-      : `🎉 Результат: ${state.score}/${total}`;
-  document.getElementById("resultText").textContent =
-    state.score >= 4 ? "Красавчик! 🚀" : state.score >= 2 ? "Неплохо, есть куда расти 👍" : "Попробуй ещё 💪";
-  document.getElementById("resultStats").innerHTML = `
-    <span>🔥 Стрик: ${s.streak}</span>
-    <span>🏆 Рекорд: ${s.best}</span>
-    <span>🎮 Игр: ${s.games}</span>
-  `;
+  /* Реклама: заглушка (подключим AdsGram/Monetag позже) */
+  if(s.games % 2 === 0) showAd();
 
-  // Показ рекламы раз в 2 игры (сюда потом вставим AdsGram/Monetag)
-  if (s.games % 2 === 0) showAd();
+  /* Тексты результата */
+  let emoji = "🎉";
+  let title = "Отличный результат!";
+  let scoreText = `${score}/${questionsTotal}`;
+  let sub = "";
+
+  if(mode === "daily"){
+    if(score === 5){ emoji="🌟"; title="Идеально! 5 из 5"; }
+    else if(score >= 4){ emoji="🎉"; title="Отлично!"; }
+    else if(score >= 2){ emoji="👍"; title="Неплохо!"; }
+    else { emoji="💪"; title="Попробуй ещё!"; }
+    scoreText = `${score}/${questionsTotal}`;
+    sub = `Викторина дня • Точность ${acc}%`;
+  } else if(mode === "marathon"){
+    scoreText = `${score}`;
+    if(reason === "lives"){ emoji="💔"; title="Жизни кончились!"; sub = `Продержался ${attempted} вопросов • Точность ${acc}%`; }
+    else { emoji="🏁"; title="Марафон пройден!"; sub = `Вопросов пройдено: ${attempted} • Точность ${acc}%`; }
+  } else if(mode === "blitz"){
+    scoreText = `${score}`;
+    emoji = "⚡";
+    title = "Время вышло!";
+    sub = `Правильных за 60 секунд • Попыток: ${attempted} • Точность ${acc}%`;
+    if(score >= 15){ emoji="🏆"; title="Скорострел!"; }
+  } else if(mode === "category"){
+    if(acc >= 80){ emoji="🎉"; title="Тема пройдена!"; }
+    else if(acc >= 50){ emoji="👍"; title="Неплохо!"; }
+    else { emoji="💪"; title="Есть куда расти!"; }
+    scoreText = `${score}/${questionsTotal}`;
+    sub = `${CAT_ICONS[state.category] || ""} ${state.category} • Точность ${acc}%`;
+  }
+
+  document.getElementById("resultEmoji").textContent = emoji;
+  document.getElementById("resultTitle").textContent = title;
+  document.getElementById("resultScore").textContent = scoreText;
+  document.getElementById("resultSub").textContent = sub;
+
+  /* Статистика в результате */
+  const chips = [];
+  chips.push([acc + "%", "Точность"]);
+  chips.push([s.streak, "🔥 Стрик"]);
+  let best = s.bestDaily;
+  if(mode === "marathon") best = s.bestMarathon;
+  else if(mode === "blitz") best = s.bestBlitz;
+  if(mode === "category"){
+    chips.push([s.games, "🎮 Игр"]);
+  } else {
+    chips.push([best, "🏆 Рекорд"]);
+  }
+  document.getElementById("resultStats").innerHTML = chips.map(([v,l])=>`
+    <div class="rs-chip">
+      <div class="rs-val">${v}</div>
+      <div class="rs-label">${l}</div>
+    </div>
+  `).join("");
+
+  /* Новые достижения */
+  const achBox = document.getElementById("newAchBox");
+  if(newAch.length){
+    achBox.innerHTML = "🏅 Новое достижение: " + newAch.map(a=>`${a.icon} ${a.title}`).join(" • ");
+    achBox.classList.remove("hidden");
+  } else {
+    achBox.classList.add("hidden");
+  }
+
+  /* Конфетти и звук */
+  const good = (mode === "daily" && score >= 4) ||
+               (mode === "marathon" && score >= 10) ||
+               (mode === "blitz" && score >= 15) ||
+               (mode === "category" && acc >= 80 && score >= 4);
+  if(good){
+    confetti(80);
+    sfxWin();
+  }
+
+  showScreen("resultScreen");
 }
 
-function showAd() {
-  // Заглушка под рекламу: позже подключим AdsGram/Monetag SDK
-  // Сейчас просто ничего не показывает
+function showAd(){
+  // Здесь позже подключим рекламу (AdsGram / Monetag)
+  // Пример: adsgram.show().then(...)
 }
 
-function goHome() {
-  document.getElementById("resultScreen").classList.add("hidden");
-  document.getElementById("homeScreen").classList.remove("hidden");
+/* ---------- ДЕЙСТВИЯ РЕЗУЛЬТАТА ---------- */
+function goHome(){
+  clearTimers();
   updateHome();
+  showScreen("homeScreen");
+}
+function exitQuiz(){
+  clearTimers();
+  updateHome();
+  showScreen("homeScreen");
+}
+function playAgain(){
+  if(state.mode === "daily") startDaily();
+  else if(state.mode === "marathon") startMarathon();
+  else if(state.mode === "blitz") startBlitz();
+  else if(state.mode === "category") startCategory(state.category);
 }
 
-function shareResult() {
-  const text = `Я набрал ${state.score} в «Викторине дня»! Попробуй и ты 👉 https://t.me/quizeday_bot`;
+/* ---------- ШАРИНГ ---------- */
+function shareResult(){
+  const mode = state.mode;
+  const score = state.score;
+  let text = `Я набрал ${score} в «Викторине дня»! Попробуй и ты 👉 https://t.me/quizeday_bot`;
+  if(mode === "daily") text = `Я набрал ${score}/5 в «Викторине дня»! Попробуй и ты 👉 https://t.me/quizeday_bot`;
+  else if(mode === "marathon") text = `Я набрал ${score} очков в марафоне «Викторины дня»! 👉 https://t.me/quizeday_bot`;
+  else if(mode === "blitz") text = `⚡ ${score} правильных за 60 секунд в блице! Слабо побить? 👉 https://t.me/quizeday_bot`;
+  else if(mode === "category") text = `${state.category}: ${score}/${state.questions.length}! Попробуй и ты 👉 https://t.me/quizeday_bot`;
   openShare(text);
 }
-
-function shareApp() {
-  openShare("Залетай в «Викторину дня» — проверь себя 🧠👉 https://t.me/quizeday_bot");
+function shareApp(){
+  openShare("Залетай в «Викторину дня» — 105 вопросов, блиц и марафон 🧠👉 https://t.me/quizeday_bot");
 }
-
-function openShare(text) {
+function openShare(text){
   const url = "https://t.me/quizeday_bot";
-  if (tg && tg.openTelegramLink) {
-    tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);
-  } else {
-    window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`, "_blank");
-  }
+  const link = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+  try{
+    if(tg && tg.openTelegramLink) tg.openTelegramLink(link);
+    else window.open(link, "_blank");
+  }catch(e){ window.open(link, "_blank"); }
 }
 
+/* ---------- КОНФЕТТИ ---------- */
+function confetti(count){
+  const canvas = document.getElementById("confetti");
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.width = window.innerWidth * dpr;
+  const H = canvas.height = window.innerHeight * dpr;
+  canvas.style.width = window.innerWidth + "px";
+  canvas.style.height = window.innerHeight + "px";
+  const colors = ["#8b5cf6","#22d3ee","#ec4899","#fbbf24","#34d399"];
+  const parts = [];
+  for(let i=0;i<count;i++){
+    parts.push({
+      x: Math.random()*W,
+      y: -20*dpr - Math.random()*H*0.25,
+      vx: (Math.random()-0.5)*4*dpr,
+      vy: (2+Math.random()*4)*dpr,
+      size: (5+Math.random()*8)*dpr,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      rot: Math.random()*Math.PI,
+      vr: (Math.random()-0.5)*0.3
+    });
+  }
+  let last = performance.now();
+  function frame(t){
+    const dt = Math.min(32, t-last)/16.67;
+    last = t;
+    ctx.clearRect(0,0,W,H);
+    let alive = false;
+    for(const p of parts){
+      p.vy += 0.12*dpr*dt;
+      p.x += p.vx*dt;
+      p.y += p.vy*dt;
+      p.rot += p.vr*dt;
+      if(p.y < H + 60*dpr) alive = true;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = 0.9;
+      ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.6);
+      ctx.restore();
+    }
+    if(alive) requestAnimationFrame(frame);
+    else ctx.clearRect(0,0,W,H);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- ИНИЦИАЛИЗАЦИЯ ---------- */
 buildCategories();
 updateHome();
-</script>
-</body>
-</html><!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Викторина дня</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-  :root { --bg:#1a1a2e; --card:#16213e; --btn:#0f3460; --accent:#e94560; --ok:#2ecc71; --bad:#e74c3c; --muted:#a0a0c0; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,Roboto,sans-serif; background:var(--bg); color:#fff; }
-  #app { padding:16px; max-width:480px; margin:0 auto; }
-  .card { background:var(--card); border-radius:16px; padding:16px; margin-bottom:12px; }
-  button { background:var(--btn); color:#fff; border:none; padding:14px; border-radius:12px; width:100%; font-size:16px; margin-bottom:8px; cursor:pointer; transition:0.15s; }
-  button:active { transform:scale(0.98); opacity:0.85; }
-  button:disabled { opacity:0.8; }
-  .secondary { background:#23304f; }
-  .correct { background:var(--ok) !important; }
-  .wrong { background:var(--bad) !important; }
-  .hidden { display:none; }
-  h1 { font-size:21px; margin:0 0 10px 0; }
-  .muted { font-size:14px; color:var(--muted); line-height:1.4; }
-  .row { display:flex; gap:8px; }
-  .row button { margin-bottom:0; }
-  .timer-bar { height:6px; background:#0b132b; border-radius:3px; overflow:hidden; margin-bottom:10px; }
-  .timer-fill { height:100%; background:var(--accent); width:100%; transition:width 1s linear; }
-  .fact { background:#0f1a33; border-left:3px solid var(--accent); padding:10px; border-radius:8px; font-size:14px; margin:10px 0; color:#d8e0ff; }
-  .stats { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-top:8px; }
-  .badge { display:inline-block; background:#23304f; padding:4px 10px; border-radius:20px; font-size:12px; margin-right:6px; margin-bottom:6px; }
-  .cat-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .cat-grid button { margin-bottom:0; font-size:14px; padding:12px 8px; }
-</style>
-</head>
-<body>
-<div id="app">
-
-  <!-- ГЛАВНЫЙ ЭКРАН -->
-  <div id="homeScreen">
-    <div class="card">
-      <h1>🧠 Викторина дня</h1>
-      <p class="muted" id="streakLine">🔥 Стрик: 0 дней</p>
-      <button onclick="startDaily()" id="dailyBtn">🎯 Викторина дня (5 вопросов)</button>
-      <button class="secondary" onclick="startMarathon()">♾️ Марафон (3 жизни ❤️)</button>
-    </div>
-
-    <div class="card">
-      <p class="muted" style="margin-top:0">Выбрать тему:</p>
-      <div class="cat-grid" id="catGrid"></div>
-    </div>
-
-    <div class="card">
-      <p class="muted" style="margin-top:0">Твоя статистика:</p>
-      <div id="statsBox"></div>
-      <button class="secondary" style="margin-top:10px" onclick="shareApp()">📤 Позвать друга</button>
-    </div>
-  </div>
-
-  <!-- ЭКРАН ВОПРОСА -->
-  <div id="quizScreen" class="hidden">
-    <div class="card">
-      <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
-      <div class="muted" id="progress"></div>
-      <h1 id="question" style="margin-top:8px"></h1>
-    </div>
-    <div id="answers"></div>
-    <div id="factBox" class="fact hidden"></div>
-    <button id="nextBtn" class="hidden" onclick="nextQuestion()">Далее →</button>
-  </div>
-
-  <!-- ЭКРАН РЕЗУЛЬТАТА -->
-  <div id="resultScreen" class="hidden">
-    <div class="card">
-      <h1 id="resultTitle"></h1>
-      <p id="resultText" class="muted"></p>
-      <div id="resultStats" class="stats"></div>
-    </div>
-    <button onclick="shareResult()">📤 Поделиться результатом</button>
-    <button class="secondary" onclick="goHome()">В меню</button>
-  </div>
-
-  <!-- Слот под рекламу (пока скрыт) -->
-  <div id="adSlot" class="hidden" style="text-align:center; margin-top:8px;"></div>
-</div>
-
-<script>
-const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
-
-// Хранилище: CloudStorage Telegram, если доступно, иначе localStorage
-const Store = {
-  get(k) { return localStorage.getItem(k); },
-  set(k, v) { localStorage.setItem(k, v); }
-};
-
-const POOL = [
-  // НАУКА
-  { cat:"Наука", q:"Сколько планет в Солнечной системе?", a:["7","8","9","10"], c:1, fact:"В 2006 году Плутон перевели в карликовые планеты, осталось 8." },
-  { cat:"Наука", q:"Какой газ преобладает в воздухе?", a:["Кислород","Азот","CO₂","Аргон"], c:1, fact:"Азота в воздухе около 78%, кислорода — 21%." },
-  { cat:"Наука", q:"Сколько костей у взрослого человека?", a:["180","206","230","250"], c:1, fact:"У новорождённого около 300 костей, часть срастается." },
-  { cat:"Наука", q:"Какой металл жидкий при комнатной температуре?", a:["Ртуть","Свинец","Олово","Алюминий"], c:0, fact:"Ртуть плавится при −39 °C." },
-  { cat:"Наука", q:"Какой витамин вырабатывается на солнце?", a:["A","B12","C","D"], c:3, fact:"Витамин D синтезируется в коже под УФ-лучами." },
-  { cat:"Наука", q:"Что измеряется в вольтах?", a:["Сила тока","Напряжение","Сопротивление","Мощность"], c:1, fact:"Вольт — единица электрического напряжения." },
-  { cat:"Наука", q:"Какой химический элемент обозначается Au?", a:["Серебро","Золото","Медь","Алюминий"], c:1, fact:"Au — от латинского aurum (золото)." },
-
-  // ГЕОГРАФИЯ
-  { cat:"География", q:"Столица Австралии?", a:["Сидней","Канберра","Мельбурн","Перт"], c:1, fact:"Канберра — компромисс между Сиднеем и Мельбурном." },
-  { cat:"География", q:"Самая длинная река в мире?", a:["Нил","Амазонка","Янцзы","Миссисипи"], c:1, fact:"Амазонка длиннее Нила и несёт больше воды, чем следующие 7 рек вместе." },
-  { cat:"География", q:"Какой океан самый большой?", a:["Атлантический","Индийский","Тихий","Северный Ледовитый"], c:2, fact:"Тихий океан занимает около трети поверхности Земли." },
-  { cat:"География", q:"Столица Канады?", a:["Торонто","Ванкувер","Оттава","Монреаль"], c:2, fact:"Оттава — четвёртый по величине город Канады." },
-  { cat:"География", q:"Самая высокая гора в мире?", a:["Эльбрус","Эверест","Килиманджаро","Монблан"], c:1, fact:"Высота Эвереста — около 8848 метров." },
-  { cat:"География", q:"Столица Японии?", a:["Осака","Киото","Токио","Хиросима"], c:2, fact:"Токио — самая населённая агломерация мира." },
-  { cat:"География", q:"Какое море самое солёное?", a:["Чёрное","Мёртвое","Красное","Средиземное"], c:1, fact:"В Мёртвом море солёность около 30–40%, там почти нет жизни." },
-
-  // ИСТОРИЯ
-  { cat:"История", q:"В каком году человек впервые полетел в космос?", a:["1957","1961","1969","1975"], c:1, fact:"12 апреля 1961 года — полёт Юрия Гагарина." },
-  { cat:"История", q:"В каком году распался СССР?", a:["1989","1990","1991","1992"], c:2, fact:"Беловежские соглашения подписаны в декабре 1991 года." },
-  { cat:"История", q:"В какой стране изобрели бумагу?", a:["Египет","Китай","Индия","Греция"], c:1, fact:"Бумагу в Китае делали ещё во II веке н.э." },
-  { cat:"История", q:"Кто изобрёл лампочку в привычном виде?", a:["Эдисон","Тесла","Фарадей","Ом"], c:0, fact:"Томас Эдисон запатентовал лампу накаливания в 1880 году." },
-  { cat:"История", q:"Какая цивилизация построила Мачу-Пикчу?", a:["Ацтеки","Инки","Майя","Ольмеки"], c:1, fact:"Мачу-Пикчу построили инки в XV веке в Перу." },
-  { cat:"История", q:"Кто был первым президентом США?", a:["Линкольн","Вашингтон","Джефферсон","Адамс"], c:1, fact:"Джордж Вашингтон стал президентом в 1789 году." },
-
-  // КУЛЬТУРА / КИНО
-  { cat:"Культура", q:"Кто написал «Войну и мир»?", a:["Достоевский","Толстой","Чехов","Гоголь"], c:1, fact:"Толстой писал роман около 6 лет." },
-  { cat:"Культура", q:"Кто написал «Евгения Онегина»?", a:["Лермонтов","Пушкин","Тургенев","Некрасов"], c:1, fact:"Пушкин работал над романом более 7 лет." },
-  { cat:"Культура", q:"Кто написал «Гарри Поттера»?", a:["Толкин","Джоан Роулинг","Стивен Кинг","Джордж Мартин"], c:1, fact:"Первую книгу Роулинг писала в кафе в Эдинбурге." },
-  { cat:"Культура", q:"В каком городе находится Эйфелева башня?", a:["Лондон","Рим","Париж","Берлин"], c:2, fact:"Башню построили к выставке 1889 года и хотели снести через 20 лет." },
-  { cat:"Культура", q:"Сколько цветов в радуге?", a:["5","6","7","8"], c:2, fact:"Семь цветов выделил Ньютон по аналогии с семью нотами." },
-  { cat:"Культура", q:"Кто автор картины «Звёздная ночь»?", a:["Моне","Ван Гог","Пикассо","Дали"], c:1, fact:"Ван Гог написал её в 1889 году в лечебнице." },
-  { cat:"Культура", q:"Кто написал «Мастера и Маргариту»?", a:["Булгаков","Пастернак","Солженицын","Набоков"], c:0, fact:"Роман опубликовали только через 26 лет после смерти автора." },
-
-  // РАЗНОЕ
-  { cat:"Разное", q:"Какое животное самое быстрое на суше?", a:["Лев","Гепард","Антилопа","Лошадь"], c:1, fact:"Гепард разгоняется до 100 км/ч за 3 секунды." },
-  { cat:"Разное", q:"Сколько ног у паука?", a:["6","8","10","12"], c:1, fact:"У пауков 8 ног, у насекомых — 6." },
-  { cat:"Разное", q:"Сколько игроков в футбольной команде на поле?", a:["9","10","11","12"], c:2, fact:"Включая вратаря — 11 игроков." },
-  { cat:"Разное", q:"Какой язык самый распространённый по числу носителей?", a:["Английский","Китайский","Испанский","Хинди"], c:1, fact:"Китайский — родной более чем для 900 млн человек." },
-  { cat:"Разное", q:"Сколько минут в сутках?", a:["1200","1440","1600","1800"], c:1, fact:"24 × 60 = 1440 минут." },
-  { cat:"Разное", q:"Какая планета ближе всего к Солнцу?", a:["Венера","Земля","Меркурий","Марс"], c:2, fact:"Меркурий делает оборот вокруг Солнца за 88 земных суток." },
-  { cat:"Разное", q:"Что означает «ОК» в переписке?", a:["Окей","Ошибочный код","Отличная команда","Ноль ошибок"], c:0, fact:"Есть версия, что OK появилось в США в XIX веке как шутливое «oll korrect»." }
-];
-
-function shuffle(arr) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-const state = {
-  mode: "daily", // daily | marathon | category
-  category: "",
-  questions: [],
-  current: 0,
-  score: 0,
-  lives: 3,
-  answered: false,
-  timer: null,
-  timeLeft: 15
-};
-
-function getStats() {
-  return {
-    streak: parseInt(Store.get("quizStreak") || "0"),
-    best: parseInt(Store.get("quizBest") || "0"),
-    totalAnswered: parseInt(Store.get("quizTotal") || "0"),
-    totalCorrect: parseInt(Store.get("quizCorrect") || "0"),
-    games: parseInt(Store.get("quizGames") || "0")
-  };
-}
-
-function saveStats(s) {
-  Store.set("quizStreak", s.streak);
-  Store.set("quizBest", s.best);
-  Store.set("quizTotal", s.totalAnswered);
-  Store.set("quizCorrect", s.totalCorrect);
-  Store.set("quizGames", s.games);
-}
-
-function updateHome() {
-  const s = getStats();
-  document.getElementById("streakLine").textContent = `🔥 Стрик: ${s.streak} дн.`;
-  const acc = s.totalAnswered ? Math.round((s.totalCorrect / s.totalAnswered) * 100) : 0;
-  document.getElementById("statsBox").innerHTML = `
-    <span class="badge">🏆 Рекорд: ${s.best}</span>
-    <span class="badge">🎮 Игр: ${s.games}</span>
-    <span class="badge">✅ Точность: ${acc}%</span>
-    <span class="badge">📊 Ответов: ${s.totalAnswered}</span>
-  `;
-  const today = new Date().toDateString();
-  const dailyBtn = document.getElementById("dailyBtn");
-  if (Store.get("quizDailyDone") === today) {
-    dailyBtn.textContent = "✅ Викторина дня пройдена (сыграть ещё)";
-  } else {
-    dailyBtn.textContent = "🎯 Викторина дня (5 вопросов)";
-  }
-}
-
-function buildCategories() {
-  const cats = [...new Set(POOL.map(q => q.cat))];
-  const grid = document.getElementById("catGrid");
-  grid.innerHTML = "";
-  cats.forEach(cat => {
-    const b = document.createElement("button");
-    b.textContent = cat;
-    b.className = "secondary";
-    b.onclick = () => startCategory(cat);
-    grid.appendChild(b);
-  });
-}
-
-function prepareQuestions(list) {
-  return list.map(item => {
-    const correctText = item.a[item.c];
-    const a = shuffle(item.a);
-    return { q: item.q, a, c: a.indexOf(correctText), fact: item.fact || "" };
-  });
-}
-
-function startDaily() {
-  state.mode = "daily";
-  state.score = 0;
-  state.lives = 3;
-  state.current = 0;
-  state.questions = prepareQuestions(shuffle(POOL).slice(0, 5));
-  showQuiz();
-}
-
-function startMarathon() {
-  state.mode = "marathon";
-  state.score = 0;
-  state.lives = 3;
-  state.current = 0;
-  state.questions = prepareQuestions(shuffle(POOL).slice(0, 20));
-  showQuiz();
-}
-
-function startCategory(cat) {
-  state.mode = "category";
-  state.category = cat;
-  state.score = 0;
-  state.lives = 3;
-  state.current = 0;
-  const list = POOL.filter(q => q.cat === cat);
-  state.questions = prepareQuestions(shuffle(list).slice(0, Math.min(10, list.length)));
-  showQuiz();
-}
-
-function showQuiz() {
-  document.getElementById("homeScreen").classList.add("hidden");
-  document.getElementById("resultScreen").classList.add("hidden");
-  document.getElementById("quizScreen").classList.remove("hidden");
-  renderQuestion();
-}
-
-function renderQuestion() {
-  clearInterval(state.timer);
-  state.answered = false;
-  state.timeLeft = 15;
-  const item = state.questions[state.current];
-  document.getElementById("progress").textContent =
-    state.mode === "marathon"
-      ? `Вопрос ${state.current + 1} • ❤️ ${state.lives}`
-      : `${state.mode === "daily" ? "Викторина дня" : state.category} • ${state.current + 1}/${state.questions.length}`;
-  document.getElementById("question").textContent = item.q;
-  document.getElementById("factBox").classList.add("hidden");
-  document.getElementById("nextBtn").classList.add("hidden");
-
-  const box = document.getElementById("answers");
-  box.innerHTML = "";
-  item.a.forEach((ans, i) => {
-    const b = document.createElement("button");
-    b.textContent = ans;
-    b.onclick = () => answer(i);
-    box.appendChild(b);
-  });
-
-  const fill = document.getElementById("timerFill");
-  fill.style.width = "100%";
-  state.timer = setInterval(() => {
-    state.timeLeft--;
-    fill.style.width = (state.timeLeft / 15 * 100) + "%";
-    if (state.timeLeft <= 0) {
-      clearInterval(state.timer);
-      if (!state.answered) answer(-1);
-    }
-  }, 1000);
-}
-
-function answer(i) {
-  if (state.answered) return;
-  state.answered = true;
-  clearInterval(state.timer);
-  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
-
-  const item = state.questions[state.current];
-  const btns = document.querySelectorAll("#answers button");
-  btns.forEach(b => b.disabled = true);
-
-  const s = getStats();
-  s.totalAnswered++;
-
-  if (i === item.c) {
-    btns[i].classList.add("correct");
-    state.score++;
-    s.totalCorrect++;
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
-  } else {
-    if (i >= 0) btns[i].classList.add("wrong");
-    btns[item.c].classList.add("correct");
-    state.lives--;
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
-  }
-  saveStats(s);
-
-  if (item.fact) {
-    const fb = document.getElementById("factBox");
-    fb.textContent = "💡 " + item.fact;
-    fb.classList.remove("hidden");
-  }
-  document.getElementById("nextBtn").classList.remove("hidden");
-}
-
-function nextQuestion() {
-  if (state.mode === "marathon" && state.lives <= 0) {
-    return finish("lives");
-  }
-  state.current++;
-  if (state.current >= state.questions.length) {
-    finish("end");
-  } else {
-    renderQuestion();
-  }
-}
-
-function finish(reason) {
-  clearInterval(state.timer);
-  document.getElementById("quizScreen").classList.add("hidden");
-  document.getElementById("resultScreen").classList.remove("hidden");
-
-  const total = state.mode === "marathon" ? state.current : state.questions.length;
-  const s = getStats();
-  s.games++;
-  if (state.score > s.best) s.best = state.score;
-
-  const today = new Date().toDateString();
-  if (state.mode === "daily") {
-    const last = Store.get("quizLast");
-    const yest = new Date(Date.now() - 86400000).toDateString();
-    if (last !== today) {
-      s.streak = (last === yest) ? s.streak + 1 : 1;
-      Store.set("quizLast", today);
-    }
-    Store.set("quizDailyDone", today);
-  }
-  saveStats(s);
-
-  document.getElementById("resultTitle").textContent =
-    reason === "lives"
-      ? `💔 Жизни кончились! Счёт: ${state.score}`
-      : `🎉 Результат: ${state.score}/${total}`;
-  document.getElementById("resultText").textContent =
-    state.score >= 4 ? "Красавчик! 🚀" : state.score >= 2 ? "Неплохо, есть куда расти 👍" : "Попробуй ещё 💪";
-  document.getElementById("resultStats").innerHTML = `
-    <span>🔥 Стрик: ${s.streak}</span>
-    <span>🏆 Рекорд: ${s.best}</span>
-    <span>🎮 Игр: ${s.games}</span>
-  `;
-
-  // Показ рекламы раз в 2 игры (сюда потом вставим AdsGram/Monetag)
-  if (s.games % 2 === 0) showAd();
-}
-
-function showAd() {
-  // Заглушка под рекламу: позже подключим AdsGram/Monetag SDK
-  // Сейчас просто ничего не показывает
-}
-
-function goHome() {
-  document.getElementById("resultScreen").classList.add("hidden");
-  document.getElementById("homeScreen").classList.remove("hidden");
-  updateHome();
-}
-
-function shareResult() {
-  const text = `Я набрал ${state.score} в «Викторине дня»! Попробуй и ты 👉 https://t.me/quizeday_bot`;
-  openShare(text);
-}
-
-function shareApp() {
-  openShare("Залетай в «Викторину дня» — проверь себя 🧠👉 https://t.me/quizeday_bot");
-}
-
-function openShare(text) {
-  const url = "https://t.me/quizeday_bot";
-  if (tg && tg.openTelegramLink) {
-    tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);
-  } else {
-    window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`, "_blank");
-  }
-}
-
-buildCategories();
-updateHome();
+updateSoundUI();
+showScreen("homeScreen");
 </script>
 </body>
 </html>

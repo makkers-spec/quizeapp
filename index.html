@@ -35,36 +35,14 @@ body{
 .brand{font-size:18px;font-weight:700;letter-spacing:-0.2px;}
 .userbox{text-align:right;font-size:12px;color:var(--muted);line-height:1.25;}
 .userbox b{display:block;color:var(--text);font-size:14px;font-weight:600;}
+.og{display:inline-block;margin-top:2px;font-size:12px;color:var(--accent);font-weight:600;}
 
-.card{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:16px;
-  margin-bottom:12px;
-}
-.section-title{
-  font-size:13px;
-  font-weight:600;
-  color:var(--muted);
-  margin-bottom:10px;
-  letter-spacing:0.2px;
-}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+.section-title{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px;letter-spacing:0.2px;}
 
-.btn{
-  width:100%;
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:14px 16px;
-  font-size:15px;
-  font-weight:600;
-  color:var(--text);
-  background:var(--panel-2);
-  cursor:pointer;
-  margin-bottom:8px;
-  transition:opacity .12s, transform .12s, background .12s;
-}
+.btn{width:100%;border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:15px;font-weight:600;color:var(--text);background:var(--panel-2);cursor:pointer;margin-bottom:8px;transition:opacity .12s, transform .12s, background .12s;}
 .btn:active{transform:scale(.99);opacity:.9;}
+.btn:disabled{opacity:.45;cursor:default;}
 .btn-primary{background:var(--accent);border-color:var(--accent);color:#14110c;}
 .btn-ghost{background:transparent;color:var(--muted);}
 
@@ -75,68 +53,43 @@ body{
 .streak-box b{display:block;font-size:17px;color:var(--text);}
 
 .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
-.mode-card{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:14px;
-  text-align:left;
-  color:var(--text);
-  cursor:pointer;
-}
+.mode-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:left;color:var(--text);cursor:pointer;}
 .mode-card:active{background:var(--panel-2);}
 .mode-name{font-weight:600;font-size:15px;margin-bottom:2px;}
 .mode-desc{font-size:12px;color:var(--muted);}
 
 .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.cat-btn{
-  background:var(--panel-2);
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:11px 12px;
-  color:var(--text);
-  font-size:14px;
-  font-weight:500;
-  text-align:left;
-  cursor:pointer;
-}
+.cat-btn{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:11px 12px;color:var(--text);font-size:14px;font-weight:500;text-align:left;cursor:pointer;}
 .cat-btn:active{opacity:.85;}
 
 .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
-.stat-item{
-  background:var(--panel-2);
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:10px 12px;
-}
+.stat-item{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
 .stat-val{font-size:16px;font-weight:600;}
 .stat-label{font-size:11px;color:var(--muted);margin-top:1px;}
 
 .ach-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
-.ach-item{
-  background:var(--panel-2);
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:8px 6px;
-  text-align:center;
-  opacity:.4;
-}
+.ach-item{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:8px 6px;text-align:center;opacity:.4;}
 .ach-item.unlocked{opacity:1;border-color:#5a4526;background:#1e1a14;}
 .ach-code{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:3px;}
 .ach-item.unlocked .ach-code{color:var(--accent);}
 .ach-title{font-size:10px;line-height:1.2;color:var(--text);}
 
+/* Таблица */
+.board-item{
+  display:flex;align-items:center;gap:10px;
+  background:var(--panel-2);border:1px solid var(--border);
+  border-radius:10px;padding:9px 10px;margin-bottom:6px;
+}
+.board-item.me{border-color:var(--accent);}
+.board-item.gold{border-color:#e4b14a;background:#1f1a10;}
+.board-item.top5{border-color:#7a6a4a;background:#1a1712;}
+.board-pos{width:26px;text-align:center;font-weight:700;color:var(--muted);font-size:13px;}
+.board-name{flex:1;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.board-og{font-size:13px;font-weight:700;color:var(--accent);}
+
 .quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;}
 .quiz-progress{font-size:13px;color:var(--muted);font-weight:500;}
-.close-btn{
-  background:var(--panel-2);
-  border:1px solid var(--border);
-  border-radius:8px;
-  color:var(--muted);
-  padding:6px 10px;
-  font-size:13px;
-  cursor:pointer;
-}
+.close-btn{background:var(--panel-2);border:1px solid var(--border);border-radius:8px;color:var(--muted);padding:6px 10px;font-size:13px;cursor:pointer;}
 .timer-line{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:12px;}
 .timer-fill{height:100%;width:100%;background:var(--accent);transition:width 1s linear;}
 .timer-fill.low{background:var(--bad);}
@@ -144,54 +97,18 @@ body{
 .quiz-body{transition:opacity .17s ease, transform .17s ease;}
 .quiz-body.is-out{opacity:0;transform:translateY(5px);}
 
-.q-card{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:16px;
-  margin-bottom:10px;
-}
+.q-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:10px;}
 .q-text{font-size:19px;font-weight:600;line-height:1.35;}
 
-.answer{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  width:100%;
-  text-align:left;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:13px 14px;
-  margin-bottom:8px;
-  color:var(--text);
-  font-size:15px;
-  font-weight:500;
-  cursor:pointer;
-  transition:background .12s, border-color .12s;
-}
+.answer{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:13px 14px;margin-bottom:8px;color:var(--text);font-size:15px;font-weight:500;cursor:pointer;transition:background .12s, border-color .12s;}
 .answer:active{background:var(--panel-2);}
-.answer .letter{
-  width:24px;height:24px;border-radius:6px;
-  background:var(--panel-2);border:1px solid var(--border);
-  display:flex;align-items:center;justify-content:center;
-  font-size:12px;color:var(--muted);flex-shrink:0;
-}
+.answer .letter{width:24px;height:24px;border-radius:6px;background:var(--panel-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);flex-shrink:0;}
 .answer.correct{background:#13261d;border-color:var(--ok);}
 .answer.correct .letter{background:var(--ok);border-color:var(--ok);color:#fff;}
 .answer.wrong{background:#2a1616;border-color:var(--bad);}
 .answer.wrong .letter{background:var(--bad);border-color:var(--bad);color:#fff;}
 
-.fact{
-  background:var(--panel-2);
-  border-left:2px solid var(--accent);
-  border-radius:8px;
-  padding:10px 12px;
-  font-size:13.5px;
-  color:#c7ccd8;
-  margin-bottom:10px;
-}
-
+.fact{background:var(--panel-2);border-left:2px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:13.5px;color:#c7ccd8;margin-bottom:10px;}
 .next-row{display:flex;align-items:center;gap:10px;}
 .delay-hint{font-size:12px;color:var(--muted);}
 
@@ -205,6 +122,7 @@ body{
 .rs-val{font-size:15px;font-weight:600;}
 .rs-label{font-size:11px;color:var(--muted);}
 .new-ach{margin-top:12px;padding:10px 12px;background:#1e1a14;border:1px solid #5a4526;border-radius:10px;font-size:13px;color:#e4c79a;}
+.reward{margin-top:10px;padding:10px 12px;background:#1a2418;border:1px solid #3d5a33;border-radius:10px;font-size:13px;color:#bfe0ac;}
 
 .screen{animation:screenIn .2s ease both;}
 @keyframes screenIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -217,7 +135,8 @@ body{
     <div class="brand">Викторина дня</div>
     <div class="userbox">
       <b id="userName">Игрок</b>
-      <span id="userRank">Новичок</span>
+      <span id="userRank">Новичок</span><br>
+      <span class="og">ОГ: <span id="ogCount">0</span></span>
     </div>
   </div>
 
@@ -226,7 +145,7 @@ body{
       <div class="hero-row">
         <div>
           <div class="hero-title">Ежедневный набор</div>
-          <div class="hero-sub">5 вопросов, одинаковых для всех</div>
+          <div class="hero-sub">5 вопросов, одинаковых для всех. Один раз в день.</div>
         </div>
         <div class="streak-box">
           <b id="streakNum">0</b>
@@ -234,7 +153,7 @@ body{
         </div>
       </div>
       <button class="btn btn-primary" id="dailyBtn" onclick="startDaily()">Начать</button>
-      <div class="delay-hint" id="dailyNote">Серия сохраняется, если играть каждый день</div>
+      <div class="delay-hint" id="dailyNote"></div>
     </div>
 
     <div class="mode-grid">
@@ -256,6 +175,11 @@ body{
     <div class="card">
       <div class="section-title">Статистика</div>
       <div class="stats-grid" id="statsBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Рейтинг этого месяца <span id="monthLabel" class="delay-hint"></span></div>
+      <div id="boardBox"></div>
     </div>
 
     <div class="card">
@@ -297,10 +221,11 @@ body{
       <div class="score-line" id="resultScore"></div>
       <div class="result-sub" id="resultSub"></div>
       <div class="result-stats" id="resultStats"></div>
+      <div id="rewardBox" class="reward hidden"></div>
       <div id="newAchBox" class="new-ach hidden"></div>
     </div>
 
-    <button class="btn btn-primary" onclick="playAgain()">Ещё раз</button>
+    <button class="btn btn-primary" id="againBtn" onclick="playAgain()">Ещё раз</button>
     <button class="btn" onclick="shareResult()">Отправить результат</button>
     <button class="btn btn-ghost" onclick="goHome()">В меню</button>
   </div>
@@ -314,7 +239,7 @@ if (tg) { try { tg.ready(); tg.expand(); } catch(e){} }
 
 const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
 const UID = tgUser && tgUser.id ? String(tgUser.id) : "local";
-const KEY = (name) => `qd_v4_${UID}_${name}`;
+const KEY = (name) => `qd_v5_${UID}_${name}`;
 
 const Store = {
   get(k){ try{ return localStorage.getItem(KEY(k)); }catch(e){ return null; } },
@@ -422,6 +347,7 @@ function getStats(){
     totalAnswered: +Store.get("total") || 0,
     totalCorrect: +Store.get("correct") || 0,
     games: +Store.get("games") || 0,
+    og: +Store.get("og") || 0,
     ach
   };
 }
@@ -433,8 +359,120 @@ function saveStats(s){
   Store.set("total", s.totalAnswered);
   Store.set("correct", s.totalCorrect);
   Store.set("games", s.games);
+  Store.set("og", s.og);
   Store.set("ach", JSON.stringify(s.ach || []));
 }
+
+/* ---------- ОГ и месячный рейтинг ---------- */
+function monthKey(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+}
+function dayKey(){
+  return new Date().toDateString();
+}
+function getMonthOG(){
+  const mk = monthKey();
+  if(Store.get("ogMonth") !== mk){
+    Store.set("ogMonth", mk);
+    Store.set("ogThisMonth", "0");
+    Store.set("ogDay", dayKey());
+    Store.set("ogDailyCount", "0");
+    Store.set("ogMarathonCount", "0");
+    Store.set("ogBlitzCount", "0");
+    Store.set("ogCategoryCount", "0");
+  }
+  if(Store.get("ogDay") !== dayKey()){
+    Store.set("ogDay", dayKey());
+    Store.set("ogDailyCount", "0");
+    Store.set("ogMarathonCount", "0");
+    Store.set("ogBlitzCount", "0");
+    Store.set("ogCategoryCount", "0");
+  }
+  return +Store.get("ogThisMonth") || 0;
+}
+function addOG(n){
+  if(n <= 0) return 0;
+  getMonthOG();
+  const cur = +Store.get("ogThisMonth") || 0;
+  Store.set("ogThisMonth", String(cur + n));
+  return cur + n;
+}
+function canEarnOG(mode){
+  getMonthOG();
+  if(mode === "daily") return (+Store.get("ogDailyCount") || 0) < 1;
+  if(mode === "marathon") return (+Store.get("ogMarathonCount") || 0) < 3;
+  if(mode === "blitz") return (+Store.get("ogBlitzCount") || 0) < 3;
+  if(mode === "category") return (+Store.get("ogCategoryCount") || 0) < 3;
+  return false;
+}
+function markOGUsed(mode){
+  getMonthOG();
+  if(mode === "daily") Store.set("ogDailyCount", String((+Store.get("ogDailyCount") || 0) + 1));
+  if(mode === "marathon") Store.set("ogMarathonCount", String((+Store.get("ogMarathonCount") || 0) + 1));
+  if(mode === "blitz") Store.set("ogBlitzCount", String((+Store.get("ogBlitzCount") || 0) + 1));
+  if(mode === "category") Store.set("ogCategoryCount", String((+Store.get("ogCategoryCount") || 0) + 1));
+}
+
+function calcOG(mode, score, attempted){
+  if(!canEarnOG(mode)) return 0;
+  let og = 0;
+  if(mode === "daily"){
+    og = score * 2 + (score === 5 ? 5 : 0);
+  } else if(mode === "marathon"){
+    og = score + (score >= 10 ? 3 : 0);
+  } else if(mode === "blitz"){
+    og = score + (score >= 15 ? 5 : 0);
+  } else if(mode === "category"){
+    og = score + (score >= 8 ? 2 : 0);
+  }
+  if(og > 0) markOGUsed(mode);
+  return og;
+}
+
+/* Локальная таблица (временно). Позже заменим на сервер. */
+function loadBoard(){
+  let b = [];
+  try{ b = JSON.parse(Store.get("board") || "[]") || []; }catch(e){ b = []; }
+  if(!Array.isArray(b)) b = [];
+  return b;
+}
+function saveBoard(b){
+  Store.set("board", JSON.stringify(b));
+}
+function pushBoard(name, og){
+  const mk = monthKey();
+  const b = loadBoard().filter(x => x.month === mk);
+  const idx = b.findIndex(x => x.uid === UID);
+  if(idx >= 0) b[idx].og += og;
+  else b.push({uid:UID, name, og, month:mk});
+  b.sort((a,c)=> c.og - a.og);
+  saveBoard(b);
+}
+function renderBoard(){
+  const mk = monthKey();
+  const b = loadBoard().filter(x => x.month === mk).sort((a,c)=> c.og - a.og);
+  document.getElementById("monthLabel").textContent = mk;
+  const box = document.getElementById("boardBox");
+  if(!b.length){
+    box.innerHTML = `<div class="delay-hint">Пока пусто. Сыграй — и попадёшь в таблицу.</div>`;
+    return;
+  }
+  box.innerHTML = b.slice(0, 20).map((x, i)=>{
+    const pos = i + 1;
+    let cls = "board-item";
+    if(x.uid === UID) cls += " me";
+    if(pos === 1) cls += " gold";
+    else if(pos <= 5) cls += " top5";
+    const frame = pos === 1 ? "🟡" : pos <= 5 ? "🟤" : "";
+    return `<div class="${cls}">
+      <div class="board-pos">${pos}</div>
+      <div class="board-name">${frame} ${x.name}</div>
+      <div class="board-og">${x.og} ОГ</div>
+    </div>`;
+  }).join("");
+}
+
 function getRank(s){
   const acc = s.totalAnswered ? s.totalCorrect / s.totalAnswered : 0;
   if(s.totalAnswered >= 300 && acc >= 0.8) return "Архивариус";
@@ -477,27 +515,32 @@ function showScreen(id){
   el.classList.add("screen");
 }
 
+function dailyDoneToday(){
+  return Store.get("dailyDone") === new Date().toDateString();
+}
+
 function updateHome(){
   const s = getStats();
   const name = tgUser && tgUser.first_name ? tgUser.first_name : "Игрок";
   document.getElementById("userName").textContent = name;
   document.getElementById("userRank").textContent = getRank(s);
+  document.getElementById("ogCount").textContent = getMonthOG();
   document.getElementById("streakNum").textContent = s.streak;
 
-  const today = new Date().toDateString();
-  const doneToday = Store.get("dailyDone") === today;
+  const done = dailyDoneToday();
   const dailyBtn = document.getElementById("dailyBtn");
-  dailyBtn.textContent = doneToday ? "Пройти ещё раз" : "Начать";
-  document.getElementById("dailyNote").textContent = doneToday
-    ? "Сегодняшний набор уже пройден. Серия сохранена."
-    : "Серия сохраняется, если играть каждый день.";
+  dailyBtn.disabled = done;
+  dailyBtn.textContent = done ? "Сегодня уже пройдено" : "Начать";
+  document.getElementById("dailyNote").textContent = done
+    ? "Возвращайся завтра — набор обновится."
+    : "Один раз в день. За прохождение — Очки Гениальности.";
 
   const acc = s.totalAnswered ? Math.round((s.totalCorrect / s.totalAnswered) * 100) : 0;
   const items = [
     ["Серия", s.streak + " дн."],
     ["Точность", acc + "%"],
     ["Ответов", s.totalAnswered],
-    ["Партий", s.games],
+    ["ОГ за месяц", getMonthOG()],
     ["Марафон", s.bestMarathon],
     ["Блиц", s.bestBlitz]
   ];
@@ -519,6 +562,8 @@ function updateHome(){
 
   const info = document.getElementById("poolInfo");
   if(info) info.textContent = `В базе: ${POOL.length} вопросов · просмотрено: ${getSeen().length}`;
+
+  renderBoard();
 }
 
 function buildCategories(){
@@ -534,6 +579,7 @@ function buildCategories(){
 }
 
 function startDaily(){
+  if(dailyDoneToday()) return;
   resetSession();
   state.mode = "daily";
   state.questions = getDailyQuestions();
@@ -763,7 +809,15 @@ function finish(reason){
     }
   });
   saveStats(s);
-  if(s.games % 2 === 0) showAd();
+
+  /* ОГ */
+  const ogGain = calcOG(mode, score, attempted);
+  if(ogGain > 0){
+    s.og += ogGain;
+    saveStats(s);
+    const name = tgUser && tgUser.first_name ? tgUser.first_name : "Игрок";
+    pushBoard(name, ogGain);
+  }
 
   let label = "Результат";
   let title = "";
@@ -809,6 +863,14 @@ function finish(reason){
       <div class="rs-label">${l}</div>
     </div>
   `).join("");
+
+  const rewardBox = document.getElementById("rewardBox");
+  if(ogGain > 0){
+    rewardBox.textContent = `+${ogGain} ОГ за эту партию`;
+    rewardBox.classList.remove("hidden");
+  } else {
+    rewardBox.classList.add("hidden");
+  }
 
   const achBox = document.getElementById("newAchBox");
   if(newAch.length){

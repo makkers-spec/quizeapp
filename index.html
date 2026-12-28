@@ -7,136 +7,307 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
-  --bg:#0d0f12;
-  --panel:#15181e;
-  --panel-2:#1b1f27;
-  --border:#262c36;
-  --text:#e7e9ee;
-  --muted:#8b92a2;
-  --accent:#d9822b;
-  --ok:#2f9e6b;
-  --bad:#c84b4b;
-  --radius:14px;
+  --bg:#0c0d10;
+  --bg-2:#111318;
+  --panel:#15181f;
+  --panel-2:#1a1e26;
+  --line:#2a303c;
+  --line-2:#3a4252;
+  --text:#e6e4de;
+  --muted:#8d93a0;
+  --copper:#c98a4b;
+  --copper-2:#e0a46a;
+  --gold:#d8b56a;
+  --ok:#4f9a72;
+  --bad:#b85c5c;
+  --radius:8px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%}
 body{
   margin:0;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
-  background:var(--bg);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:
+    linear-gradient(180deg, #0c0d10 0%, #0e1015 40%, #0c0d10 100%);
   color:var(--text);
-  font-size:16px;
-  line-height:1.4;
+  font-size:15.5px;
+  line-height:1.45;
 }
-#app{max-width:500px;margin:0 auto;padding:16px 16px 40px;}
+#app{max-width:520px;margin:0 auto;padding:18px 16px 48px;}
 .hidden{display:none !important;}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;}
+.serif{font-family:Georgia,"Times New Roman",serif;letter-spacing:.2px;}
 
-.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;}
-.brand{font-size:18px;font-weight:700;letter-spacing:-0.2px;}
-.userbox{text-align:right;font-size:12px;color:var(--muted);line-height:1.25;}
+/* Верхняя панель */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-bottom:12px;margin-bottom:16px;
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;flex-direction:column;gap:2px;}
+.brand .serif{font-size:18px;font-weight:700;color:var(--text);}
+.brand small{font-size:11px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;}
+.userbox{text-align:right;font-size:11.5px;color:var(--muted);line-height:1.35;}
 .userbox b{display:block;color:var(--text);font-size:14px;font-weight:600;}
-.og{display:inline-block;margin-top:2px;font-size:12px;color:var(--accent);font-weight:600;}
+.userbox .og-line{color:var(--copper-2);font-weight:600;}
 
-.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
-.section-title{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px;letter-spacing:0.2px;}
+/* Карточки */
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px;
+  margin-bottom:12px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.015), 0 1px 0 rgba(0,0,0,.4);
+}
+.card-double{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:4px;
+  margin-bottom:12px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.015), 0 1px 0 rgba(0,0,0,.4);
+}
+.card-double > .inner{
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:13px;
+}
+.section-title{
+  font-size:11px;
+  font-weight:700;
+  color:var(--muted);
+  margin-bottom:10px;
+  letter-spacing:1.1px;
+  text-transform:uppercase;
+  display:flex;justify-content:space-between;align-items:center;
+}
 
-.btn{width:100%;border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:15px;font-weight:600;color:var(--text);background:var(--panel-2);cursor:pointer;margin-bottom:8px;transition:opacity .12s, transform .12s, background .12s;}
-.btn:active{transform:scale(.99);opacity:.9;}
-.btn:disabled{opacity:.45;cursor:default;}
-.btn-primary{background:var(--accent);border-color:var(--accent);color:#14110c;}
-.btn-ghost{background:transparent;color:var(--muted);}
+/* Кнопки */
+.btn{
+  width:100%;
+  border:1px solid var(--line-2);
+  border-radius:6px;
+  padding:13px 14px;
+  font-size:14.5px;
+  font-weight:600;
+  color:var(--text);
+  background:var(--panel-2);
+  cursor:pointer;
+  margin-bottom:8px;
+  transition:background .12s, transform .1s, border-color .12s;
+  letter-spacing:.2px;
+}
+.btn:active{transform:translateY(1px);background:#20252f;}
+.btn:disabled{opacity:.4;cursor:default;}
+.btn-primary{
+  background:var(--copper);
+  border-color:var(--copper);
+  color:#17110a;
+}
+.btn-primary:active{background:var(--copper-2);}
+.btn-ghost{background:transparent;color:var(--muted);border-color:var(--line);}
 
-.hero-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;}
-.hero-title{font-size:20px;font-weight:700;margin-bottom:4px;}
-.hero-sub{font-size:13px;color:var(--muted);}
-.streak-box{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap;}
-.streak-box b{display:block;font-size:17px;color:var(--text);}
+/* Главный экран */
+.hero-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;}
+.hero-title{font-size:19px;font-weight:700;margin-bottom:3px;}
+.hero-sub{font-size:12.5px;color:var(--muted);}
+.streak-box{font-size:11px;color:var(--muted);text-align:right;text-transform:uppercase;letter-spacing:.6px;}
+.streak-box b{display:block;font-size:22px;color:var(--text);font-family:ui-monospace,Menlo,Consolas,monospace;}
 
 .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
-.mode-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:left;color:var(--text);cursor:pointer;}
+.mode-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:14px 13px;
+  text-align:left;
+  color:var(--text);
+  cursor:pointer;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.015), 0 1px 0 rgba(0,0,0,.4);
+}
 .mode-card:active{background:var(--panel-2);}
-.mode-name{font-weight:600;font-size:15px;margin-bottom:2px;}
-.mode-desc{font-size:12px;color:var(--muted);}
+.mode-name{font-weight:700;font-size:14px;margin-bottom:3px;}
+.mode-desc{font-size:11.5px;color:var(--muted);line-height:1.3;}
 
 .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.cat-btn{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:11px 12px;color:var(--text);font-size:14px;font-weight:500;text-align:left;cursor:pointer;}
-.cat-btn:active{opacity:.85;}
+.cat-btn{
+  background:var(--panel-2);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:10px 11px;
+  color:var(--text);
+  font-size:13px;
+  font-weight:500;
+  text-align:left;
+  cursor:pointer;
+}
+.cat-btn:active{background:#20252f;}
+.cat-btn::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--line-2);margin-right:7px;vertical-align:middle;}
+.cat-btn:active::before{background:var(--copper);}
 
 .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
-.stat-item{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
-.stat-val{font-size:16px;font-weight:600;}
-.stat-label{font-size:11px;color:var(--muted);margin-top:1px;}
-
-.ach-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
-.ach-item{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:8px 6px;text-align:center;opacity:.4;}
-.ach-item.unlocked{opacity:1;border-color:#5a4526;background:#1e1a14;}
-.ach-code{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:3px;}
-.ach-item.unlocked .ach-code{color:var(--accent);}
-.ach-title{font-size:10px;line-height:1.2;color:var(--text);}
+.stat-item{
+  background:var(--panel-2);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:10px 11px;
+}
+.stat-val{font-size:17px;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace;}
+.stat-label{font-size:10.5px;color:var(--muted);margin-top:2px;letter-spacing:.4px;text-transform:uppercase;}
 
 /* Таблица */
 .board-item{
   display:flex;align-items:center;gap:10px;
-  background:var(--panel-2);border:1px solid var(--border);
-  border-radius:10px;padding:9px 10px;margin-bottom:6px;
+  background:var(--panel-2);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:9px 10px;
+  margin-bottom:6px;
 }
-.board-item.me{border-color:var(--accent);}
-.board-item.gold{border-color:#e4b14a;background:#1f1a10;}
-.board-item.top5{border-color:#7a6a4a;background:#1a1712;}
-.board-pos{width:26px;text-align:center;font-weight:700;color:var(--muted);font-size:13px;}
-.board-name{flex:1;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.board-og{font-size:13px;font-weight:700;color:var(--accent);}
+.board-item.me{border-color:var(--copper);}
+.board-item.gold{
+  border:1px solid var(--gold);
+  box-shadow:inset 0 0 0 1px var(--gold);
+  background:#1c1913;
+}
+.board-item.top5{
+  border:1px solid #7d6a48;
+  box-shadow:inset 0 0 0 1px #7d6a48;
+  background:#191712;
+}
+.board-pos{
+  width:24px;text-align:center;font-weight:700;color:var(--muted);
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;
+}
+.board-item.gold .board-pos{color:var(--gold);}
+.board-item.top5 .board-pos{color:#c2a36b;}
+.board-name{flex:1;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.board-og{font-size:12.5px;font-weight:700;color:var(--copper-2);font-family:ui-monospace,Menlo,Consolas,monospace;}
+.board-frame{
+  font-size:10px;letter-spacing:.5px;text-transform:uppercase;
+  padding:2px 6px;border-radius:4px;border:1px solid var(--line-2);color:var(--muted);
+}
+.board-item.gold .board-frame{border-color:var(--gold);color:var(--gold);}
+.board-item.top5 .board-frame{border-color:#7d6a48;color:#c2a36b;}
 
+/* Вехи */
+.ach-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.ach-item{
+  background:var(--panel-2);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:8px 5px;
+  text-align:center;
+  opacity:.35;
+}
+.ach-item.unlocked{opacity:1;border-color:#5a4a30;background:#1c1811;}
+.ach-code{font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:2px;font-family:ui-monospace,Menlo,Consolas,monospace;}
+.ach-item.unlocked .ach-code{color:var(--copper-2);}
+.ach-title{font-size:9.5px;line-height:1.15;color:var(--text);}
+
+/* Викторина */
 .quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;}
-.quiz-progress{font-size:13px;color:var(--muted);font-weight:500;}
-.close-btn{background:var(--panel-2);border:1px solid var(--border);border-radius:8px;color:var(--muted);padding:6px 10px;font-size:13px;cursor:pointer;}
-.timer-line{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:12px;}
-.timer-fill{height:100%;width:100%;background:var(--accent);transition:width 1s linear;}
+.quiz-progress{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.3px;font-family:ui-monospace,Menlo,Consolas,monospace;}
+.close-btn{
+  background:var(--panel-2);
+  border:1px solid var(--line);
+  border-radius:5px;
+  color:var(--muted);
+  padding:5px 9px;
+  font-size:12px;
+  cursor:pointer;
+}
+.timer-line{height:2px;background:var(--line);border-radius:0;overflow:hidden;margin-bottom:12px;}
+.timer-fill{height:100%;width:100%;background:var(--copper);transition:width 1s linear;}
 .timer-fill.low{background:var(--bad);}
 
-.quiz-body{transition:opacity .17s ease, transform .17s ease;}
-.quiz-body.is-out{opacity:0;transform:translateY(5px);}
+.quiz-body{transition:opacity .16s ease, transform .16s ease;}
+.quiz-body.is-out{opacity:0;transform:translateY(4px);}
 
-.q-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:10px;}
-.q-text{font-size:19px;font-weight:600;line-height:1.35;}
+.q-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:15px;
+  margin-bottom:10px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.015);
+}
+.q-text{font-size:17px;font-weight:600;line-height:1.4;}
 
-.answer{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:13px 14px;margin-bottom:8px;color:var(--text);font-size:15px;font-weight:500;cursor:pointer;transition:background .12s, border-color .12s;}
+.answer{
+  display:flex;align-items:center;gap:10px;
+  width:100%;text-align:left;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:12px 13px;
+  margin-bottom:7px;
+  color:var(--text);
+  font-size:14.5px;
+  font-weight:500;
+  cursor:pointer;
+  transition:background .12s, border-color .12s;
+}
 .answer:active{background:var(--panel-2);}
-.answer .letter{width:24px;height:24px;border-radius:6px;background:var(--panel-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);flex-shrink:0;}
-.answer.correct{background:#13261d;border-color:var(--ok);}
+.answer .letter{
+  width:22px;height:22px;border-radius:4px;
+  background:var(--panel-2);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:var(--muted);flex-shrink:0;
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+}
+.answer.correct{background:#12231a;border-color:var(--ok);}
 .answer.correct .letter{background:var(--ok);border-color:var(--ok);color:#fff;}
-.answer.wrong{background:#2a1616;border-color:var(--bad);}
+.answer.wrong{background:#251414;border-color:var(--bad);}
 .answer.wrong .letter{background:var(--bad);border-color:var(--bad);color:#fff;}
 
-.fact{background:var(--panel-2);border-left:2px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:13.5px;color:#c7ccd8;margin-bottom:10px;}
+.fact{
+  background:var(--panel-2);
+  border-left:2px solid var(--copper);
+  border-radius:4px;
+  padding:9px 11px;
+  font-size:12.5px;
+  color:#c3c8d2;
+  margin-bottom:10px;
+}
 .next-row{display:flex;align-items:center;gap:10px;}
-.delay-hint{font-size:12px;color:var(--muted);}
+.delay-hint{font-size:11.5px;color:var(--muted);}
 
-.result-card{text-align:left;padding:18px;}
-.result-label{font-size:13px;color:var(--muted);margin-bottom:4px;}
-.result-title{font-size:20px;font-weight:700;margin-bottom:10px;}
-.score-line{font-size:42px;font-weight:800;line-height:1.1;margin-bottom:6px;}
-.result-sub{font-size:13px;color:var(--muted);margin-bottom:14px;}
+/* Результат */
+.result-card{text-align:left;padding:17px;}
+.result-label{font-size:11px;color:var(--muted);margin-bottom:4px;letter-spacing:.8px;text-transform:uppercase;}
+.result-title{font-size:19px;font-weight:700;margin-bottom:10px;}
+.score-line{font-size:40px;font-weight:800;line-height:1.1;margin-bottom:6px;font-family:ui-monospace,Menlo,Consolas,monospace;}
+.result-sub{font-size:12.5px;color:var(--muted);margin-bottom:14px;}
 .result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-.rs-item{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;}
-.rs-val{font-size:15px;font-weight:600;}
-.rs-label{font-size:11px;color:var(--muted);}
-.new-ach{margin-top:12px;padding:10px 12px;background:#1e1a14;border:1px solid #5a4526;border-radius:10px;font-size:13px;color:#e4c79a;}
-.reward{margin-top:10px;padding:10px 12px;background:#1a2418;border:1px solid #3d5a33;border-radius:10px;font-size:13px;color:#bfe0ac;}
+.rs-item{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:9px 9px;}
+.rs-val{font-size:14px;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace;}
+.rs-label{font-size:10px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin-top:2px;}
+.new-ach{margin-top:12px;padding:9px 11px;background:#1c1811;border:1px solid #5a4a30;border-radius:6px;font-size:12.5px;color:#e0c79b;}
+.reward{margin-top:10px;padding:9px 11px;background:#122018;border:1px solid #34503f;border-radius:6px;font-size:12.5px;color:#b6d8c1;font-family:ui-monospace,Menlo,Consolas,monospace;}
 
-.screen{animation:screenIn .2s ease both;}
-@keyframes screenIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.screen{animation:screenIn .18s ease both;}
+@keyframes screenIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+.footer-line{
+  text-align:center;font-size:11px;color:var(--muted);
+  letter-spacing:.6px;text-transform:uppercase;margin-top:6px;
+}
 </style>
 </head>
 <body>
 <div id="app">
 
   <div class="topbar">
-    <div class="brand">Викторина дня</div>
+    <div class="brand">
+      <span class="serif">Викторина дня</span>
+      <small>ежедневный набор · рейтинг</small>
+    </div>
     <div class="userbox">
       <b id="userName">Игрок</b>
       <span id="userRank">Новичок</span><br>
-      <span class="og">ОГ: <span id="ogCount">0</span></span>
+      <span class="og-line">ОГ: <span id="ogCount">0</span></span>
     </div>
   </div>
 
@@ -144,7 +315,7 @@ body{
     <div class="card">
       <div class="hero-row">
         <div>
-          <div class="hero-title">Ежедневный набор</div>
+          <div class="hero-title serif">Ежедневный набор</div>
           <div class="hero-sub">5 вопросов, одинаковых для всех. Один раз в день.</div>
         </div>
         <div class="streak-box">
@@ -178,7 +349,7 @@ body{
     </div>
 
     <div class="card">
-      <div class="section-title">Рейтинг этого месяца <span id="monthLabel" class="delay-hint"></span></div>
+      <div class="section-title">Рейтинг месяца <span id="monthLabel" class="delay-hint"></span></div>
       <div id="boardBox"></div>
     </div>
 
@@ -187,8 +358,9 @@ body{
       <div class="ach-grid" id="achGrid"></div>
     </div>
 
-    <div class="delay-hint" id="poolInfo" style="text-align:center;margin-bottom:10px"></div>
+    <div class="delay-hint" id="poolInfo" style="text-align:center;margin-bottom:8px"></div>
     <button class="btn btn-ghost" onclick="shareApp()">Отправить другу</button>
+    <div class="footer-line">Всего вопросов в базе: <span id="poolCount" class="mono">0</span></div>
   </div>
 
   <div id="quizScreen" class="screen hidden">
@@ -217,7 +389,7 @@ body{
   <div id="resultScreen" class="screen hidden">
     <div class="card result-card">
       <div class="result-label" id="resultLabel">Результат</div>
-      <div class="result-title" id="resultTitle"></div>
+      <div class="result-title serif" id="resultTitle"></div>
       <div class="score-line" id="resultScore"></div>
       <div class="result-sub" id="resultSub"></div>
       <div class="result-stats" id="resultStats"></div>
@@ -239,7 +411,7 @@ if (tg) { try { tg.ready(); tg.expand(); } catch(e){} }
 
 const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
 const UID = tgUser && tgUser.id ? String(tgUser.id) : "local";
-const KEY = (name) => `qd_v5_${UID}_${name}`;
+const KEY = (name) => `qd_v6_${UID}_${name}`;
 
 const Store = {
   get(k){ try{ return localStorage.getItem(KEY(k)); }catch(e){ return null; } },
@@ -260,10 +432,10 @@ function haptic(kind){
 const CATS = ["Наука","География","История","Культура","Технологии","Спорт","Разное"];
 
 const ACHIEVEMENTS = [
-  {id:"first", code:"1", title:"Первый тест", desc:"Сыграть партию", check:(s)=> s.games>=1},
+  {id:"first", code:"01", title:"Первый тест", desc:"Сыграть партию", check:(s)=> s.games>=1},
   {id:"perfect", code:"5/5", title:"Без ошибок", desc:"5 из 5 в дневной", check:(s,r)=> r.mode==="daily" && r.score===5},
-  {id:"streak3", code:"3д", title:"3 дня подряд", desc:"Серия 3 дня", check:(s)=> s.streak>=3},
-  {id:"streak7", code:"7д", title:"Неделя", desc:"Серия 7 дней", check:(s)=> s.streak>=7},
+  {id:"streak3", code:"03", title:"3 дня подряд", desc:"Серия 3 дня", check:(s)=> s.streak>=3},
+  {id:"streak7", code:"07", title:"Неделя", desc:"Серия 7 дней", check:(s)=> s.streak>=7},
   {id:"marathon10", code:"10", title:"Марафон", desc:"10+ очков", check:(s,r)=> r.mode==="marathon" && r.score>=10},
   {id:"blitz15", code:"15", title:"Блиц", desc:"15+ за минуту", check:(s,r)=> r.mode==="blitz" && r.score>=15},
   {id:"answers100", code:"100", title:"Сотня", desc:"100 ответов", check:(s)=> s.totalAnswered>=100},
@@ -391,13 +563,6 @@ function getMonthOG(){
   }
   return +Store.get("ogThisMonth") || 0;
 }
-function addOG(n){
-  if(n <= 0) return 0;
-  getMonthOG();
-  const cur = +Store.get("ogThisMonth") || 0;
-  Store.set("ogThisMonth", String(cur + n));
-  return cur + n;
-}
 function canEarnOG(mode){
   getMonthOG();
   if(mode === "daily") return (+Store.get("ogDailyCount") || 0) < 1;
@@ -413,8 +578,7 @@ function markOGUsed(mode){
   if(mode === "blitz") Store.set("ogBlitzCount", String((+Store.get("ogBlitzCount") || 0) + 1));
   if(mode === "category") Store.set("ogCategoryCount", String((+Store.get("ogCategoryCount") || 0) + 1));
 }
-
-function calcOG(mode, score, attempted){
+function calcOG(mode, score){
   if(!canEarnOG(mode)) return 0;
   let og = 0;
   if(mode === "daily"){
@@ -430,7 +594,6 @@ function calcOG(mode, score, attempted){
   return og;
 }
 
-/* Локальная таблица (временно). Позже заменим на сервер. */
 function loadBoard(){
   let b = [];
   try{ b = JSON.parse(Store.get("board") || "[]") || []; }catch(e){ b = []; }
@@ -464,11 +627,14 @@ function renderBoard(){
     if(x.uid === UID) cls += " me";
     if(pos === 1) cls += " gold";
     else if(pos <= 5) cls += " top5";
-    const frame = pos === 1 ? "🟡" : pos <= 5 ? "🟤" : "";
+    let frame = "";
+    if(pos === 1) frame = `<span class="board-frame">Золото</span>`;
+    else if(pos <= 5) frame = `<span class="board-frame">Топ-5</span>`;
     return `<div class="${cls}">
       <div class="board-pos">${pos}</div>
-      <div class="board-name">${frame} ${x.name}</div>
-      <div class="board-og">${x.og} ОГ</div>
+      <div class="board-name">${x.name}</div>
+      ${frame}
+      <div class="board-og">${x.og}</div>
     </div>`;
   }).join("");
 }
@@ -561,7 +727,9 @@ function updateHome(){
   }).join("");
 
   const info = document.getElementById("poolInfo");
-  if(info) info.textContent = `В базе: ${POOL.length} вопросов · просмотрено: ${getSeen().length}`;
+  if(info) info.textContent = `Просмотрено вопросов: ${getSeen().length}`;
+  const pc = document.getElementById("poolCount");
+  if(pc) pc.textContent = String(POOL.length);
 
   renderBoard();
 }
@@ -660,13 +828,13 @@ function startBlitzTimer(){
 function updateProgress(){
   let txt = "";
   if(state.mode === "daily"){
-    txt = `Дневная · ${state.current+1} из ${state.questions.length}`;
+    txt = `Дневная · ${state.current+1}/${state.questions.length}`;
   } else if(state.mode === "marathon"){
-    txt = `Марафон · ${state.current+1} · жизни: ${Math.max(0, state.lives)}`;
+    txt = `Марафон · ${state.current+1} · жизни ${Math.max(0, state.lives)}`;
   } else if(state.mode === "category"){
-    txt = `${state.category} · ${state.current+1} из ${state.questions.length}`;
+    txt = `${state.category} · ${state.current+1}/${state.questions.length}`;
   } else if(state.mode === "blitz"){
-    txt = `Блиц · ${Math.max(0, state.blitzLeft)} с · счёт: ${state.score}`;
+    txt = `Блиц · ${Math.max(0, state.blitzLeft)} с · ${state.score}`;
   }
   document.getElementById("progress").textContent = txt;
 }
@@ -768,7 +936,7 @@ function nextQuestion(skip){
     if(state.mode === "blitz") resetTimerBar();
     renderQuestion();
     body.classList.remove("is-out");
-  }, 170);
+  }, 160);
 }
 
 function finish(reason){
@@ -810,8 +978,7 @@ function finish(reason){
   });
   saveStats(s);
 
-  /* ОГ */
-  const ogGain = calcOG(mode, score, attempted);
+  const ogGain = calcOG(mode, score);
   if(ogGain > 0){
     s.og += ogGain;
     saveStats(s);
@@ -866,7 +1033,7 @@ function finish(reason){
 
   const rewardBox = document.getElementById("rewardBox");
   if(ogGain > 0){
-    rewardBox.textContent = `+${ogGain} ОГ за эту партию`;
+    rewardBox.textContent = `+${ogGain} ОГ`;
     rewardBox.classList.remove("hidden");
   } else {
     rewardBox.classList.add("hidden");
@@ -904,7 +1071,7 @@ function shareResult(){
   else text = `${state.category}: ${score}/${state.questions.length}. https://t.me/quizeday_bot`;
   openShare(text);
 }
-function shareApp(){ openShare("Викторина дня: куча вопросов, марафон и блиц. https://t.me/quizeday_bot"); }
+function shareApp(){ openShare("Викторина дня: марафон, блиц и темы. https://t.me/quizeday_bot"); }
 function openShare(text){
   const url = "https://t.me/quizeday_bot";
   const link = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;

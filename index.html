@@ -3,173 +3,299 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>QuizApp</title>
+<title>Quiz</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root{
-    --bg:var(--tg-theme-bg-color,#0e1116);
-    --fg:var(--tg-theme-text-color,#e6edf3);
-    --hint:var(--tg-theme-hint-color,#8b949e);
-    --card:var(--tg-theme-secondary-bg-color,#161b22);
-    --accent:#f97316; --ok:#22c55e; --err:#ef4444;
+    --bg:#0a0a0a; --bg2:#141414; --bg3:#1a1a1a;
+    --fg:#e8e8e8; --muted:#6b6b6b; --dim:#3a3a3a;
+    --line:#1f1f1f; --accent:#00e676; --err:#ff3d3d;
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;padding:16px;min-height:100vh;background:var(--bg);color:var(--fg);
-       font-family:-apple-system,system-ui,sans-serif;display:flex;flex-direction:column}
-  h1{font-size:22px;margin:0 0 4px}
-  .sub{color:var(--hint);font-size:13px;margin-bottom:16px}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
-  .stat{background:var(--card);border-radius:12px;padding:12px;text-align:center;border:1px solid #22272e}
-  .stat .num{font-size:22px;font-weight:800}
-  .stat .lbl{font-size:11px;color:var(--hint);margin-top:2px;letter-spacing:.5px}
-  .btn{display:block;width:100%;padding:14px;border-radius:12px;border:0;
-       font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px;text-align:center}
-  .btn-primary{background:linear-gradient(90deg,var(--accent),var(--err));color:#fff}
-  .btn-secondary{background:var(--card);color:var(--fg);border:1px solid #30363d}
-  .btn:active{opacity:.85}
-  .btn[disabled]{opacity:.4}
-  .opt{display:block;width:100%;padding:14px 16px;border-radius:12px;
-       background:var(--card);color:var(--fg);border:1px solid #30363d;
-       margin-bottom:8px;text-align:left;font-size:15px;cursor:pointer;transition:.15s}
-  .opt.correct{background:#22c55e33;border-color:var(--ok);color:var(--ok)}
-  .opt.wrong{background:#ef444433;border-color:var(--err);color:var(--err)}
-  .opt:active:not(.correct):not(.wrong){opacity:.7}
-  .progress{height:4px;background:#22272e;border-radius:2px;margin-bottom:16px;overflow:hidden}
-  .progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--err));
-                transition:width .3s}
-  .q{font-size:17px;line-height:1.4;margin-bottom:16px;font-weight:600}
-  .cat{font-size:12px;color:var(--hint);margin-bottom:8px}
-  .ad{font-size:12px;color:var(--hint);text-align:center;margin-top:16px;padding-top:12px;
-      border-top:1px solid #22272e}
-  .ad a{color:var(--accent);cursor:pointer;text-decoration:none;font-weight:600}
-  .big-result{font-size:64px;text-align:center;margin:20px 0;font-weight:800}
-  .result-num{text-align:center;font-size:22px;font-weight:700;margin-bottom:6px}
-  .result-pts{text-align:center;color:var(--hint);margin-bottom:24px}
-  .err{color:var(--err);padding:20px;text-align:center}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:var(--bg);color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    font-size:15px;line-height:1.45;
+    display:flex;flex-direction:column;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  .mono{font-family:'SF Mono',ui-monospace,'Roboto Mono',monospace}
+
+  header{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:18px 20px;border-bottom:1px solid var(--line);
+    font-family:'SF Mono',ui-monospace,monospace;font-size:11px;
+    text-transform:uppercase;letter-spacing:1px;
+    flex-shrink:0;
+  }
+  header .brand{color:var(--fg);font-weight:600}
+  header .stats{display:flex;gap:14px;color:var(--muted)}
+  header .stats b{color:var(--fg);font-weight:600}
+
+  main{flex:1;padding:24px 20px;overflow-y:auto;display:flex;flex-direction:column}
+
+  /* HOME */
+  .home{display:flex;flex-direction:column;flex:1}
+  .home-title{font-size:36px;font-weight:700;letter-spacing:-1px;margin-top:4px}
+  .home-sub{color:var(--muted);font-size:14px;margin:6px 0 40px}
+  .home-sub .dot{color:var(--dim);margin:0 6px}
+
+  .mode-btn{
+    padding:18px 20px;background:var(--bg2);border:1px solid var(--line);
+    color:var(--fg);font:inherit;text-align:left;
+    border-radius:6px;cursor:pointer;transition:.15s;
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:10px;
+  }
+  .mode-btn:active:not([disabled]){background:var(--bg3);border-color:var(--dim)}
+  .mode-btn.primary{border-color:var(--accent)}
+  .mode-btn[disabled]{opacity:.35;cursor:not-allowed}
+  .mode-btn .mode-label{font-size:15px;font-weight:600;margin-bottom:4px}
+  .mode-btn .mode-meta{
+    font-family:'SF Mono',ui-monospace,monospace;font-size:11px;
+    color:var(--muted);letter-spacing:.5px;
+  }
+  .mode-btn.primary .mode-meta{color:var(--accent);opacity:.7}
+  .mode-btn .arrow{font-family:'SF Mono',ui-monospace,monospace;color:var(--dim);font-size:16px}
+  .mode-btn.primary .arrow{color:var(--accent)}
+
+  /* QUIZ */
+  .progress{height:2px;background:var(--line);position:relative;margin:-24px -20px 22px}
+  .progress-fill{height:100%;background:var(--accent);transition:width .3s}
+
+  .q-meta{
+    font-family:'SF Mono',ui-monospace,monospace;font-size:11px;
+    color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;
+    margin-bottom:18px;display:flex;gap:14px;
+  }
+  .q-meta b{color:var(--fg);font-weight:600}
+  .q-meta .mult{color:var(--accent)}
+
+  .q-text{
+    font-size:22px;font-weight:500;line-height:1.3;
+    margin-bottom:32px;letter-spacing:-.3px;
+  }
+
+  .options{display:flex;flex-direction:column;gap:6px}
+  .opt{
+    padding:15px 18px;background:var(--bg2);border:1px solid var(--line);
+    color:var(--fg);font:inherit;text-align:left;
+    border-radius:6px;cursor:pointer;transition:.12s;
+    display:flex;gap:14px;align-items:center;font-size:15px;
+  }
+  .opt .key{
+    font-family:'SF Mono',ui-monospace,monospace;font-size:11px;
+    color:var(--muted);min-width:14px;letter-spacing:1px;
+  }
+  .opt:active:not([disabled]){background:var(--bg3);border-color:var(--dim)}
+  .opt[disabled]{cursor:default}
+  .opt.correct{background:rgba(0,230,118,.08);border-color:var(--accent)}
+  .opt.correct .key,.opt.correct .val{color:var(--accent)}
+  .opt.wrong{background:rgba(255,61,61,.08);border-color:var(--err)}
+  .opt.wrong .key,.opt.wrong .val{color:var(--err)}
+
+  /* RESULT */
+  .result{display:flex;flex-direction:column;align-items:center;
+          justify-content:center;flex:1;text-align:center;padding:20px 0}
+  .result-score{
+    font-family:'SF Mono',ui-monospace,monospace;
+    font-size:96px;font-weight:200;letter-spacing:-5px;line-height:1;
+    color:var(--fg);
+  }
+  .result-score .slash{color:var(--dim);font-weight:200}
+  .result-label{
+    margin-top:20px;color:var(--muted);
+    font-family:'SF Mono',ui-monospace,monospace;
+    font-size:11px;text-transform:uppercase;letter-spacing:2px;
+  }
+  .result-points{
+    margin-top:36px;font-size:16px;color:var(--accent);
+    font-family:'SF Mono',ui-monospace,monospace;font-weight:600;
+  }
+  .result-points.zero{color:var(--muted)}
+  .result-pts-label{
+    font-family:'SF Mono',ui-monospace,monospace;font-size:10px;
+    color:var(--muted);letter-spacing:1.5px;margin-top:4px;text-transform:uppercase;
+  }
+  .btn-done{
+    margin-top:48px;width:100%;padding:15px;
+    background:transparent;border:1px solid var(--line);
+    color:var(--muted);border-radius:6px;font:inherit;cursor:pointer;
+    font-family:'SF Mono',ui-monospace,monospace;font-size:12px;
+    text-transform:uppercase;letter-spacing:2px;transition:.15s;
+  }
+  .btn-done:active{background:var(--bg2);color:var(--fg);border-color:var(--dim)}
+
+  /* AD */
+  .ad{
+    padding:11px 20px;border-top:1px solid var(--line);
+    font-family:'SF Mono',ui-monospace,monospace;font-size:10px;
+    color:var(--dim);text-transform:uppercase;letter-spacing:1.5px;
+    text-align:center;flex-shrink:0;
+    display:flex;justify-content:center;gap:10px;align-items:center;
+  }
+  .ad a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--dim)}
+  .ad a:active{color:var(--fg)}
+
+  /* STATE */
+  .loading{
+    flex:1;display:flex;align-items:center;justify-content:center;
+    color:var(--muted);font-family:'SF Mono',ui-monospace,monospace;
+    font-size:11px;text-transform:uppercase;letter-spacing:2px;
+  }
+  .loading.err{color:var(--err)}
+
+  @keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  main>*{animation:fade .18s ease-out}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<header>
+  <div class="brand">quiz</div>
+  <div class="stats" id="hdr"></div>
+</header>
+<main id="app"><div class="loading">загрузка</div></main>
+<div class="ad" id="adbar"></div>
 
 <script>
 const tg = window.Telegram.WebApp;
 tg.expand();
-tg.setHeaderColor?.('#0e1116');
-tg.setBackgroundColor?.('#0e1116');
+tg.setHeaderColor?.('#0a0a0a');
+tg.setBackgroundColor?.('#0a0a0a');
 tg.ready();
 
-// ===== реклама — правь тут =====
+// ==== реклама: правь ссылки ====
 const ADS = [
-  { title: '🔥 Хайп-канал',   url: 'https://t.me/yourchannel' },
-  { title: '💰 Тема 2025',    url: 'https://example.com/earn' },
-  { title: '📈 Крипто-сигналы',url: 'https://example.com/crypto' },
+  { t: 'канал',     u: 'https://t.me/yourchannel' },
+  { t: 'партнёрка', u: 'https://example.com/earn' },
 ];
+let adIdx = 0;
+function renderAd(){
+  const a = ADS[adIdx++ % ADS.length];
+  document.getElementById('adbar').innerHTML =
+    `<span>реклама</span><a href="#" onclick="tg.openLink('${a.u}');return false">${a.t}</a>`;
+}
 
-// ===== state =====
+// ==== state ====
 const user = { points:0, streak:0, lastDaily:'', correct:0, answered:0 };
 let questions = [];
-let state = { screen:'home', session:null };
-let adIdx = 0;
-const nextAd = () => ADS[adIdx++ % ADS.length];
+let session = null;
 
-// ===== storage (Telegram CloudStorage) =====
 const CS = tg.CloudStorage;
-const getItem = k => new Promise(r => CS.getItem(k, (_, v) => r(v ?? null)));
-const setItem = (k, v) => new Promise(r => CS.setItem(k, String(v), () => r()));
+const get = k => new Promise(r => CS.getItem(k, (_, v) => r(v ?? null)));
+const set = (k, v) => new Promise(r => CS.setItem(k, String(v), () => r()));
 
-async function loadUser() {
-  user.points    = +(await getItem('points')   ?? 0);
-  user.streak    = +(await getItem('streak')   ?? 0);
-  user.lastDaily =  (await getItem('lastDaily')) ?? '';
-  user.correct   = +(await getItem('correct')  ?? 0);
-  user.answered  = +(await getItem('answered') ?? 0);
+async function loadUser(){
+  [user.points, user.streak, user.lastDaily, user.correct, user.answered] =
+    await Promise.all([
+      get('points').then(v => +(v ?? 0)),
+      get('streak').then(v => +(v ?? 0)),
+      get('lastDaily').then(v => v ?? ''),
+      get('correct').then(v => +(v ?? 0)),
+      get('answered').then(v => +(v ?? 0)),
+    ]);
 }
-async function saveUser() {
+async function saveUser(){
   await Promise.all([
-    setItem('points', user.points), setItem('streak', user.streak),
-    setItem('lastDaily', user.lastDaily), setItem('correct', user.correct),
-    setItem('answered', user.answered),
+    set('points', user.points), set('streak', user.streak),
+    set('lastDaily', user.lastDaily), set('correct', user.correct),
+    set('answered', user.answered),
   ]);
 }
 
-// ===== utils =====
 const todayMSK     = () => new Date(Date.now() + 3*3600e3).toISOString().slice(0,10);
 const yesterdayMSK = () => new Date(Date.now() + 3*3600e3 - 86400e3).toISOString().slice(0,10);
 
-function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; }
-function shuffleQ(q){
-  const idx = shuffle([...q.O.keys()]);
-  return { ...q, O: idx.map(i=>q.O[i]), C: idx.indexOf(q.C) };
-}
-const pickRandom = (arr,n) => shuffle(arr).slice(0, Math.min(n, arr.length));
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const shuffleQ = q => { const idx = shuffle([...q.O.keys()]); return { ...q, O: idx.map(i=>q.O[i]), C: idx.indexOf(q.C) }; };
+const pick = (arr, n) => shuffle(arr).slice(0, Math.min(n, arr.length));
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// ===== данные =====
-async function loadQuestions() {
-  const r = await fetch('questions.json');
-  questions = await r.json();
+function renderHeader(){
+  const acc = user.answered ? Math.round(100 * user.correct / user.answered) : 0;
+  document.getElementById('hdr').innerHTML =
+    `<span><b>${user.points}</b>pts</span><span><b>${user.streak}</b>str</span><span><b>${acc}%</b></span>`;
 }
 
-// ===== screens =====
-function renderHome() {
-  const acc = user.answered ? Math.round(100*user.correct/user.answered) : 0;
+function renderHome(){
+  renderHeader();
+  renderAd();
   const dailyDone = user.lastDaily === todayMSK();
-  const ad = nextAd();
   document.getElementById('app').innerHTML = `
-    <h1>QuizApp 🎯</h1>
-    <div class="sub">Отвечай, копи очки, держи страйк</div>
-    <div class="stats">
-      <div class="stat"><div class="num">${user.points}</div><div class="lbl">ОЧКИ</div></div>
-      <div class="stat"><div class="num">${user.streak}</div><div class="lbl">СТРАЙК</div></div>
-      <div class="stat"><div class="num">${acc}%</div><div class="lbl">ТОЧНОСТЬ</div></div>
-    </div>
-    <button class="btn btn-primary" onclick="startQuiz(false)">🎯 Квиз · 5 вопросов</button>
-    <button class="btn btn-secondary" onclick="startQuiz(true)" ${dailyDone?'disabled':''}>
-      ${dailyDone ? '📅 Дейлик пройден' : '📅 Дейлик · ×2 очков'}
-    </button>
-    <div class="ad">реклама · <a onclick="openAd('${ad.url}')">${ad.title}</a></div>
-  `;
-}
-
-function renderQuiz() {
-  const s = state.session;
-  const q = s.questions[s.index];
-  const pct = Math.round(100 * s.index / s.questions.length);
-  document.getElementById('app').innerHTML = `
-    <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
-    <div class="cat">Вопрос ${s.index+1}/${s.questions.length}${s.isDaily?' · 📅 дейлик ×2':''} · ${q.Cat||''}</div>
-    <div class="q">${q.Q}</div>
-    <div>
-      ${q.O.map((o,i)=>`<button class="opt" onclick="answer(${i})">${o}</button>`).join('')}
+    <div class="home">
+      <div class="home-title">Викторина</div>
+      <div class="home-sub">Отвечай<span class="dot">·</span>копи очки<span class="dot">·</span>держи страйк</div>
+      <button class="mode-btn primary" onclick="startQuiz(false)">
+        <div>
+          <div class="mode-label">Обычный раунд</div>
+          <div class="mode-meta">5 вопросов · 5 pts за верный</div>
+        </div>
+        <div class="arrow">→</div>
+      </button>
+      <button class="mode-btn" onclick="startQuiz(true)" ${dailyDone?'disabled':''}>
+        <div>
+          <div class="mode-label">${dailyDone ? 'Дейлик пройден' : 'Дейлик'}</div>
+          <div class="mode-meta">${dailyDone ? 'возвращайся завтра' : '5 вопросов · ×2 pts'}</div>
+        </div>
+        <div class="arrow">→</div>
+      </button>
     </div>
   `;
 }
 
-function renderResult() {
-  const s = state.session;
-  const pts = s.correct * (s.isDaily ? 10 : 5);
-  const pct = s.correct / s.questions.length;
-  const emoji = pct===1?'🏆':pct>=.6?'🎉':pct>=.4?'👍':'😐';
-  const ad = nextAd();
+function renderQuiz(){
+  const s = session;
+  const q = s.q[s.i];
+  const pct = Math.round(100 * s.i / s.q.length);
   document.getElementById('app').innerHTML = `
-    <div class="big-result">${emoji}</div>
-    <div class="result-num">${s.correct} / ${s.questions.length}</div>
-    <div class="result-pts">+${pts} очков${s.isDaily && s.correct===s.questions.length?' · 🔥 идеальный дейлик':''}</div>
-    <button class="btn btn-primary" onclick="goHome()">🏠 На главную</button>
-    <div class="ad">реклама · <a onclick="openAd('${ad.url}')">${ad.title}</a></div>
+    <div class="progress"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="q-meta">
+      <span>вопрос <b>${s.i+1}</b>/<b>${s.q.length}</b></span>
+      ${q.Cat ? `<span>${esc(q.Cat).toLowerCase()}</span>` : ''}
+      ${s.daily ? `<span class="mult">×2</span>` : ''}
+    </div>
+    <div class="q-text">${esc(q.Q)}</div>
+    <div class="options">
+      ${q.O.map((o,i)=>`
+        <button class="opt" onclick="answer(${i})">
+          <span class="key">${String.fromCharCode(65+i)}</span>
+          <span class="val">${esc(o)}</span>
+        </button>
+      `).join('')}
+    </div>
   `;
 }
 
-// ===== actions =====
-window.openAd = url => tg.openLink(url);
-window.goHome = () => { state.screen='home'; state.session=null; renderHome(); };
+function renderResult(){
+  const s = session;
+  const pts = s.correct * (s.daily ? 10 : 5);
+  const total = s.q.length;
+  const ratio = s.correct / total;
+  const msg = s.correct === total ? 'идеально'
+            : ratio >= 0.6        ? 'хорошо'
+            : ratio >= 0.4        ? 'норм'
+            : ratio > 0           ? 'слабо'
+                                  : 'мимо';
+  renderAd();
+  document.getElementById('app').innerHTML = `
+    <div class="result">
+      <div class="result-score">${s.correct}<span class="slash">/${total}</span></div>
+      <div class="result-label">${msg}</div>
+      <div class="result-points ${pts===0?'zero':''}">${pts>0?`+${pts}`:'0'}</div>
+      <div class="result-pts-label">pts</div>
+      <button class="btn-done" onclick="goHome()">вернуться</button>
+    </div>
+  `;
+}
 
-window.startQuiz = (isDaily) => {
-  if (isDaily && user.lastDaily === todayMSK()) return;
-  const qs = pickRandom(questions, 5).map(shuffleQ);
-  if (!qs.length) { alert('База вопросов пуста'); return; }
-  state.session = { questions: qs, index:0, correct:0, isDaily };
-  state.screen = 'quiz';
-  if (isDaily) {
+window.startQuiz = (daily) => {
+  if (daily && user.lastDaily === todayMSK()) return;
+  const qs = pick(questions, 5).map(shuffleQ);
+  if (!qs.length) return;
+  session = { q:qs, i:0, correct:0, daily };
+  if (daily) {
     user.streak = (user.lastDaily === yesterdayMSK()) ? user.streak + 1 : 1;
     user.lastDaily = todayMSK();
     saveUser();
@@ -178,39 +304,42 @@ window.startQuiz = (isDaily) => {
 };
 
 window.answer = (i) => {
-  const s = state.session;
-  const q = s.questions[s.index];
+  const s = session;
+  const q = s.q[s.i];
   const correct = i === q.C;
-  user.answered += 1;
-  if (correct) { user.correct += 1; s.correct += 1; }
-
-  document.querySelectorAll('.opt').forEach((el,idx) => {
+  user.answered++;
+  if (correct) { user.correct++; s.correct++; }
+  document.querySelectorAll('.opt').forEach((el, idx) => {
     el.disabled = true;
     if (idx === q.C) el.classList.add('correct');
     else if (idx === i) el.classList.add('wrong');
   });
-
   setTimeout(async () => {
-    s.index++;
-    if (s.index >= s.questions.length) {
-      user.points += s.correct * (s.isDaily ? 10 : 5);
+    s.i++;
+    if (s.i >= s.q.length) {
+      user.points += s.correct * (s.daily ? 10 : 5);
       await saveUser();
-      state.screen = 'result';
+      renderHeader();
       renderResult();
     } else {
       renderQuiz();
     }
-  }, 900);
+  }, 850);
 };
 
-// ===== boot =====
+window.goHome = () => { session = null; renderHome(); };
+
 (async () => {
   try {
-    await Promise.all([loadUser(), loadQuestions()]);
+    const [, data] = await Promise.all([
+      loadUser(),
+      fetch('questions.json').then(r => r.json()),
+    ]);
+    questions = data;
     renderHome();
   } catch (e) {
     document.getElementById('app').innerHTML =
-      `<div class="err">Ошибка загрузки: ${e.message}</div>`;
+      `<div class="loading err">ошибка: ${esc(e.message)}</div>`;
   }
 })();
 </script>

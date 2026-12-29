@@ -1,1086 +1,218 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Викторина дня</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>QuizApp</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{
-  --bg:#0c0d10;
-  --bg-2:#111318;
-  --panel:#15181f;
-  --panel-2:#1a1e26;
-  --line:#2a303c;
-  --line-2:#3a4252;
-  --text:#e6e4de;
-  --muted:#8d93a0;
-  --copper:#c98a4b;
-  --copper-2:#e0a46a;
-  --gold:#d8b56a;
-  --ok:#4f9a72;
-  --bad:#b85c5c;
-  --radius:8px;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{min-height:100%}
-body{
-  margin:0;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-  background:
-    linear-gradient(180deg, #0c0d10 0%, #0e1015 40%, #0c0d10 100%);
-  color:var(--text);
-  font-size:15.5px;
-  line-height:1.45;
-}
-#app{max-width:520px;margin:0 auto;padding:18px 16px 48px;}
-.hidden{display:none !important;}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;}
-.serif{font-family:Georgia,"Times New Roman",serif;letter-spacing:.2px;}
-
-/* Верхняя панель */
-.topbar{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding-bottom:12px;margin-bottom:16px;
-  border-bottom:1px solid var(--line);
-}
-.brand{display:flex;flex-direction:column;gap:2px;}
-.brand .serif{font-size:18px;font-weight:700;color:var(--text);}
-.brand small{font-size:11px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;}
-.userbox{text-align:right;font-size:11.5px;color:var(--muted);line-height:1.35;}
-.userbox b{display:block;color:var(--text);font-size:14px;font-weight:600;}
-.userbox .og-line{color:var(--copper-2);font-weight:600;}
-
-/* Карточки */
-.card{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-  padding:16px;
-  margin-bottom:12px;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.015), 0 1px 0 rgba(0,0,0,.4);
-}
-.card-double{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-  padding:4px;
-  margin-bottom:12px;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.015), 0 1px 0 rgba(0,0,0,.4);
-}
-.card-double > .inner{
-  border:1px solid var(--line);
-  border-radius:6px;
-  padding:13px;
-}
-.section-title{
-  font-size:11px;
-  font-weight:700;
-  color:var(--muted);
-  margin-bottom:10px;
-  letter-spacing:1.1px;
-  text-transform:uppercase;
-  display:flex;justify-content:space-between;align-items:center;
-}
-
-/* Кнопки */
-.btn{
-  width:100%;
-  border:1px solid var(--line-2);
-  border-radius:6px;
-  padding:13px 14px;
-  font-size:14.5px;
-  font-weight:600;
-  color:var(--text);
-  background:var(--panel-2);
-  cursor:pointer;
-  margin-bottom:8px;
-  transition:background .12s, transform .1s, border-color .12s;
-  letter-spacing:.2px;
-}
-.btn:active{transform:translateY(1px);background:#20252f;}
-.btn:disabled{opacity:.4;cursor:default;}
-.btn-primary{
-  background:var(--copper);
-  border-color:var(--copper);
-  color:#17110a;
-}
-.btn-primary:active{background:var(--copper-2);}
-.btn-ghost{background:transparent;color:var(--muted);border-color:var(--line);}
-
-/* Главный экран */
-.hero-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;}
-.hero-title{font-size:19px;font-weight:700;margin-bottom:3px;}
-.hero-sub{font-size:12.5px;color:var(--muted);}
-.streak-box{font-size:11px;color:var(--muted);text-align:right;text-transform:uppercase;letter-spacing:.6px;}
-.streak-box b{display:block;font-size:22px;color:var(--text);font-family:ui-monospace,Menlo,Consolas,monospace;}
-
-.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
-.mode-card{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-  padding:14px 13px;
-  text-align:left;
-  color:var(--text);
-  cursor:pointer;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.015), 0 1px 0 rgba(0,0,0,.4);
-}
-.mode-card:active{background:var(--panel-2);}
-.mode-name{font-weight:700;font-size:14px;margin-bottom:3px;}
-.mode-desc{font-size:11.5px;color:var(--muted);line-height:1.3;}
-
-.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.cat-btn{
-  background:var(--panel-2);
-  border:1px solid var(--line);
-  border-radius:6px;
-  padding:10px 11px;
-  color:var(--text);
-  font-size:13px;
-  font-weight:500;
-  text-align:left;
-  cursor:pointer;
-}
-.cat-btn:active{background:#20252f;}
-.cat-btn::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--line-2);margin-right:7px;vertical-align:middle;}
-.cat-btn:active::before{background:var(--copper);}
-
-.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
-.stat-item{
-  background:var(--panel-2);
-  border:1px solid var(--line);
-  border-radius:6px;
-  padding:10px 11px;
-}
-.stat-val{font-size:17px;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace;}
-.stat-label{font-size:10.5px;color:var(--muted);margin-top:2px;letter-spacing:.4px;text-transform:uppercase;}
-
-/* Таблица */
-.board-item{
-  display:flex;align-items:center;gap:10px;
-  background:var(--panel-2);
-  border:1px solid var(--line);
-  border-radius:6px;
-  padding:9px 10px;
-  margin-bottom:6px;
-}
-.board-item.me{border-color:var(--copper);}
-.board-item.gold{
-  border:1px solid var(--gold);
-  box-shadow:inset 0 0 0 1px var(--gold);
-  background:#1c1913;
-}
-.board-item.top5{
-  border:1px solid #7d6a48;
-  box-shadow:inset 0 0 0 1px #7d6a48;
-  background:#191712;
-}
-.board-pos{
-  width:24px;text-align:center;font-weight:700;color:var(--muted);
-  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;
-}
-.board-item.gold .board-pos{color:var(--gold);}
-.board-item.top5 .board-pos{color:#c2a36b;}
-.board-name{flex:1;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.board-og{font-size:12.5px;font-weight:700;color:var(--copper-2);font-family:ui-monospace,Menlo,Consolas,monospace;}
-.board-frame{
-  font-size:10px;letter-spacing:.5px;text-transform:uppercase;
-  padding:2px 6px;border-radius:4px;border:1px solid var(--line-2);color:var(--muted);
-}
-.board-item.gold .board-frame{border-color:var(--gold);color:var(--gold);}
-.board-item.top5 .board-frame{border-color:#7d6a48;color:#c2a36b;}
-
-/* Вехи */
-.ach-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
-.ach-item{
-  background:var(--panel-2);
-  border:1px solid var(--line);
-  border-radius:6px;
-  padding:8px 5px;
-  text-align:center;
-  opacity:.35;
-}
-.ach-item.unlocked{opacity:1;border-color:#5a4a30;background:#1c1811;}
-.ach-code{font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:2px;font-family:ui-monospace,Menlo,Consolas,monospace;}
-.ach-item.unlocked .ach-code{color:var(--copper-2);}
-.ach-title{font-size:9.5px;line-height:1.15;color:var(--text);}
-
-/* Викторина */
-.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;}
-.quiz-progress{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.3px;font-family:ui-monospace,Menlo,Consolas,monospace;}
-.close-btn{
-  background:var(--panel-2);
-  border:1px solid var(--line);
-  border-radius:5px;
-  color:var(--muted);
-  padding:5px 9px;
-  font-size:12px;
-  cursor:pointer;
-}
-.timer-line{height:2px;background:var(--line);border-radius:0;overflow:hidden;margin-bottom:12px;}
-.timer-fill{height:100%;width:100%;background:var(--copper);transition:width 1s linear;}
-.timer-fill.low{background:var(--bad);}
-
-.quiz-body{transition:opacity .16s ease, transform .16s ease;}
-.quiz-body.is-out{opacity:0;transform:translateY(4px);}
-
-.q-card{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-  padding:15px;
-  margin-bottom:10px;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.015);
-}
-.q-text{font-size:17px;font-weight:600;line-height:1.4;}
-
-.answer{
-  display:flex;align-items:center;gap:10px;
-  width:100%;text-align:left;
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:6px;
-  padding:12px 13px;
-  margin-bottom:7px;
-  color:var(--text);
-  font-size:14.5px;
-  font-weight:500;
-  cursor:pointer;
-  transition:background .12s, border-color .12s;
-}
-.answer:active{background:var(--panel-2);}
-.answer .letter{
-  width:22px;height:22px;border-radius:4px;
-  background:var(--panel-2);border:1px solid var(--line);
-  display:flex;align-items:center;justify-content:center;
-  font-size:11px;color:var(--muted);flex-shrink:0;
-  font-family:ui-monospace,Menlo,Consolas,monospace;
-}
-.answer.correct{background:#12231a;border-color:var(--ok);}
-.answer.correct .letter{background:var(--ok);border-color:var(--ok);color:#fff;}
-.answer.wrong{background:#251414;border-color:var(--bad);}
-.answer.wrong .letter{background:var(--bad);border-color:var(--bad);color:#fff;}
-
-.fact{
-  background:var(--panel-2);
-  border-left:2px solid var(--copper);
-  border-radius:4px;
-  padding:9px 11px;
-  font-size:12.5px;
-  color:#c3c8d2;
-  margin-bottom:10px;
-}
-.next-row{display:flex;align-items:center;gap:10px;}
-.delay-hint{font-size:11.5px;color:var(--muted);}
-
-/* Результат */
-.result-card{text-align:left;padding:17px;}
-.result-label{font-size:11px;color:var(--muted);margin-bottom:4px;letter-spacing:.8px;text-transform:uppercase;}
-.result-title{font-size:19px;font-weight:700;margin-bottom:10px;}
-.score-line{font-size:40px;font-weight:800;line-height:1.1;margin-bottom:6px;font-family:ui-monospace,Menlo,Consolas,monospace;}
-.result-sub{font-size:12.5px;color:var(--muted);margin-bottom:14px;}
-.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-.rs-item{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:9px 9px;}
-.rs-val{font-size:14px;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace;}
-.rs-label{font-size:10px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin-top:2px;}
-.new-ach{margin-top:12px;padding:9px 11px;background:#1c1811;border:1px solid #5a4a30;border-radius:6px;font-size:12.5px;color:#e0c79b;}
-.reward{margin-top:10px;padding:9px 11px;background:#122018;border:1px solid #34503f;border-radius:6px;font-size:12.5px;color:#b6d8c1;font-family:ui-monospace,Menlo,Consolas,monospace;}
-
-.screen{animation:screenIn .18s ease both;}
-@keyframes screenIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
-
-.footer-line{
-  text-align:center;font-size:11px;color:var(--muted);
-  letter-spacing:.6px;text-transform:uppercase;margin-top:6px;
-}
+  :root{
+    --bg:var(--tg-theme-bg-color,#0e1116);
+    --fg:var(--tg-theme-text-color,#e6edf3);
+    --hint:var(--tg-theme-hint-color,#8b949e);
+    --card:var(--tg-theme-secondary-bg-color,#161b22);
+    --accent:#f97316; --ok:#22c55e; --err:#ef4444;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;padding:16px;min-height:100vh;background:var(--bg);color:var(--fg);
+       font-family:-apple-system,system-ui,sans-serif;display:flex;flex-direction:column}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--hint);font-size:13px;margin-bottom:16px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+  .stat{background:var(--card);border-radius:12px;padding:12px;text-align:center;border:1px solid #22272e}
+  .stat .num{font-size:22px;font-weight:800}
+  .stat .lbl{font-size:11px;color:var(--hint);margin-top:2px;letter-spacing:.5px}
+  .btn{display:block;width:100%;padding:14px;border-radius:12px;border:0;
+       font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px;text-align:center}
+  .btn-primary{background:linear-gradient(90deg,var(--accent),var(--err));color:#fff}
+  .btn-secondary{background:var(--card);color:var(--fg);border:1px solid #30363d}
+  .btn:active{opacity:.85}
+  .btn[disabled]{opacity:.4}
+  .opt{display:block;width:100%;padding:14px 16px;border-radius:12px;
+       background:var(--card);color:var(--fg);border:1px solid #30363d;
+       margin-bottom:8px;text-align:left;font-size:15px;cursor:pointer;transition:.15s}
+  .opt.correct{background:#22c55e33;border-color:var(--ok);color:var(--ok)}
+  .opt.wrong{background:#ef444433;border-color:var(--err);color:var(--err)}
+  .opt:active:not(.correct):not(.wrong){opacity:.7}
+  .progress{height:4px;background:#22272e;border-radius:2px;margin-bottom:16px;overflow:hidden}
+  .progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--err));
+                transition:width .3s}
+  .q{font-size:17px;line-height:1.4;margin-bottom:16px;font-weight:600}
+  .cat{font-size:12px;color:var(--hint);margin-bottom:8px}
+  .ad{font-size:12px;color:var(--hint);text-align:center;margin-top:16px;padding-top:12px;
+      border-top:1px solid #22272e}
+  .ad a{color:var(--accent);cursor:pointer;text-decoration:none;font-weight:600}
+  .big-result{font-size:64px;text-align:center;margin:20px 0;font-weight:800}
+  .result-num{text-align:center;font-size:22px;font-weight:700;margin-bottom:6px}
+  .result-pts{text-align:center;color:var(--hint);margin-bottom:24px}
+  .err{color:var(--err);padding:20px;text-align:center}
 </style>
 </head>
 <body>
-<div id="app">
+<div id="app"></div>
 
-  <div class="topbar">
-    <div class="brand">
-      <span class="serif">Викторина дня</span>
-      <small>ежедневный набор · рейтинг</small>
-    </div>
-    <div class="userbox">
-      <b id="userName">Игрок</b>
-      <span id="userRank">Новичок</span><br>
-      <span class="og-line">ОГ: <span id="ogCount">0</span></span>
-    </div>
-  </div>
-
-  <div id="homeScreen" class="screen">
-    <div class="card">
-      <div class="hero-row">
-        <div>
-          <div class="hero-title serif">Ежедневный набор</div>
-          <div class="hero-sub">5 вопросов, одинаковых для всех. Один раз в день.</div>
-        </div>
-        <div class="streak-box">
-          <b id="streakNum">0</b>
-          дней подряд
-        </div>
-      </div>
-      <button class="btn btn-primary" id="dailyBtn" onclick="startDaily()">Начать</button>
-      <div class="delay-hint" id="dailyNote"></div>
-    </div>
-
-    <div class="mode-grid">
-      <button class="mode-card" onclick="startMarathon()">
-        <div class="mode-name">Марафон</div>
-        <div class="mode-desc">3 жизни, до 25 вопросов</div>
-      </button>
-      <button class="mode-card" onclick="startBlitz()">
-        <div class="mode-name">Блиц</div>
-        <div class="mode-desc">60 секунд на счёт</div>
-      </button>
-    </div>
-
-    <div class="card">
-      <div class="section-title">Темы</div>
-      <div class="cat-grid" id="catGrid"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-title">Статистика</div>
-      <div class="stats-grid" id="statsBox"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-title">Рейтинг месяца <span id="monthLabel" class="delay-hint"></span></div>
-      <div id="boardBox"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-title">Вехи <span id="achCount"></span></div>
-      <div class="ach-grid" id="achGrid"></div>
-    </div>
-
-<button class="btn btn-ghost" onclick="shareApp()">Отправить другу</button>
-
-  <div id="quizScreen" class="screen hidden">
-    <div class="quiz-header">
-      <button class="close-btn" onclick="exitQuiz()">Выйти</button>
-      <div class="quiz-progress" id="progress"></div>
-    </div>
-
-    <div class="timer-line"><div class="timer-fill" id="timerFill"></div></div>
-
-    <div class="quiz-body" id="quizBody">
-      <div class="q-card">
-        <div class="q-text" id="question"></div>
-      </div>
-
-      <div id="answers"></div>
-      <div id="factBox" class="fact hidden"></div>
-
-      <div class="next-row">
-        <button id="nextBtn" class="btn btn-primary hidden" onclick="nextQuestion(true)">Далее</button>
-        <span class="delay-hint" id="delayHint"></span>
-      </div>
-    </div>
-  </div>
-
-  <div id="resultScreen" class="screen hidden">
-    <div class="card result-card">
-      <div class="result-label" id="resultLabel">Результат</div>
-      <div class="result-title serif" id="resultTitle"></div>
-      <div class="score-line" id="resultScore"></div>
-      <div class="result-sub" id="resultSub"></div>
-      <div class="result-stats" id="resultStats"></div>
-      <div id="rewardBox" class="reward hidden"></div>
-      <div id="newAchBox" class="new-ach hidden"></div>
-    </div>
-
-    <button class="btn btn-primary" id="againBtn" onclick="playAgain()">Ещё раз</button>
-    <button class="btn" onclick="shareResult()">Отправить результат</button>
-    <button class="btn btn-ghost" onclick="goHome()">В меню</button>
-  </div>
-
-</div>
-
-<script src="questions.js"></script>
 <script>
-const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { try { tg.ready(); tg.expand(); } catch(e){} }
+const tg = window.Telegram.WebApp;
+tg.expand();
+tg.setHeaderColor?.('#0e1116');
+tg.setBackgroundColor?.('#0e1116');
+tg.ready();
 
-const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
-const UID = tgUser && tgUser.id ? String(tgUser.id) : "local";
-const KEY = (name) => `qd_v6_${UID}_${name}`;
-
-const Store = {
-  get(k){ try{ return localStorage.getItem(KEY(k)); }catch(e){ return null; } },
-  set(k,v){ try{ localStorage.setItem(KEY(k), v); }catch(e){} }
-};
-
-function haptic(kind){
-  if(!tg || !tg.HapticFeedback) return;
-  try{
-    if(kind === "success" || kind === "error" || kind === "warning"){
-      tg.HapticFeedback.notificationOccurred(kind);
-    } else {
-      tg.HapticFeedback.impactOccurred(kind || "light");
-    }
-  }catch(e){}
-}
-
-const CATS = ["Наука","География","История","Культура","Технологии","Спорт","Разное"];
-
-const ACHIEVEMENTS = [
-  {id:"first", code:"01", title:"Первый тест", desc:"Сыграть партию", check:(s)=> s.games>=1},
-  {id:"perfect", code:"5/5", title:"Без ошибок", desc:"5 из 5 в дневной", check:(s,r)=> r.mode==="daily" && r.score===5},
-  {id:"streak3", code:"03", title:"3 дня подряд", desc:"Серия 3 дня", check:(s)=> s.streak>=3},
-  {id:"streak7", code:"07", title:"Неделя", desc:"Серия 7 дней", check:(s)=> s.streak>=7},
-  {id:"marathon10", code:"10", title:"Марафон", desc:"10+ очков", check:(s,r)=> r.mode==="marathon" && r.score>=10},
-  {id:"blitz15", code:"15", title:"Блиц", desc:"15+ за минуту", check:(s,r)=> r.mode==="blitz" && r.score>=15},
-  {id:"answers100", code:"100", title:"Сотня", desc:"100 ответов", check:(s)=> s.totalAnswered>=100},
-  {id:"acc80", code:"80%", title:"Точность", desc:"80%+ при 20 ответах", check:(s)=> s.totalAnswered>=20 && s.totalCorrect/s.totalAnswered>=0.8}
+// ===== реклама — правь тут =====
+const ADS = [
+  { title: '🔥 Хайп-канал',   url: 'https://t.me/yourchannel' },
+  { title: '💰 Тема 2025',    url: 'https://example.com/earn' },
+  { title: '📈 Крипто-сигналы',url: 'https://example.com/crypto' },
 ];
 
-function shuffle(arr){
-  const a = arr.slice();
-  for(let i=a.length-1;i>0;i--){
-    const j = Math.floor(Math.random()*(i+1));
-    [a[i],a[j]] = [a[j],a[i]];
-  }
-  return a;
+// ===== state =====
+const user = { points:0, streak:0, lastDaily:'', correct:0, answered:0 };
+let questions = [];
+let state = { screen:'home', session:null };
+let adIdx = 0;
+const nextAd = () => ADS[adIdx++ % ADS.length];
+
+// ===== storage (Telegram CloudStorage) =====
+const CS = tg.CloudStorage;
+const getItem = k => new Promise(r => CS.getItem(k, (_, v) => r(v ?? null)));
+const setItem = (k, v) => new Promise(r => CS.setItem(k, String(v), () => r()));
+
+async function loadUser() {
+  user.points    = +(await getItem('points')   ?? 0);
+  user.streak    = +(await getItem('streak')   ?? 0);
+  user.lastDaily =  (await getItem('lastDaily')) ?? '';
+  user.correct   = +(await getItem('correct')  ?? 0);
+  user.answered  = +(await getItem('answered') ?? 0);
 }
-function mulberry32(a){
-  return function(){
-    a |= 0; a = a + 0x6D2B79F5 | 0;
-    let t = Math.imul(a ^ a >>> 15, 1 | a);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
-function seededShuffle(arr, rng){
-  const a = arr.slice();
-  for(let i=a.length-1;i>0;i--){
-    const j = Math.floor(rng()*(i+1));
-    [a[i],a[j]] = [a[j],a[i]];
-  }
-  return a;
-}
-function prepareQuestions(list, rng){
-  const shuf = arr => rng ? seededShuffle(arr, rng) : shuffle(arr);
-  return list.map(item => {
-    const correctText = item.a[item.c];
-    const a = shuf(item.a);
-    return {cat:item.cat, q:item.q, a, c:a.indexOf(correctText), fact:item.fact || ""};
-  });
-}
-function qhash(s){
-  let h = 0;
-  for(let i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i)) | 0; }
-  return String(h);
-}
-function getSeen(){
-  try{ return JSON.parse(Store.get("seen") || "[]") || []; }catch(e){ return []; }
-}
-function markSeen(q){
-  const seen = getSeen();
-  const h = qhash(q);
-  if(!seen.includes(h)){
-    seen.push(h);
-    Store.set("seen", JSON.stringify(seen));
-  }
-}
-function pickUnseen(list, count){
-  const seen = getSeen();
-  let fresh = list.filter(x => !seen.includes(qhash(x.q)));
-  if(fresh.length < count){
-    Store.set("seen", "[]");
-    fresh = list.slice();
-  }
-  return shuffle(fresh).slice(0, count);
-}
-function getDailyQuestions(){
-  const d = new Date();
-  const seed = d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
-  const rng = mulberry32(seed);
-  const picked = seededShuffle(POOL, rng).slice(0,5);
-  return prepareQuestions(picked, rng);
+async function saveUser() {
+  await Promise.all([
+    setItem('points', user.points), setItem('streak', user.streak),
+    setItem('lastDaily', user.lastDaily), setItem('correct', user.correct),
+    setItem('answered', user.answered),
+  ]);
 }
 
-function getStats(){
-  let ach = [];
-  try { ach = JSON.parse(Store.get("ach") || "[]") || []; } catch(e){ ach = []; }
-  if(!Array.isArray(ach)) ach = [];
-  return {
-    streak: +Store.get("streak") || 0,
-    bestDaily: +Store.get("bestDaily") || 0,
-    bestMarathon: +Store.get("bestMarathon") || 0,
-    bestBlitz: +Store.get("bestBlitz") || 0,
-    totalAnswered: +Store.get("total") || 0,
-    totalCorrect: +Store.get("correct") || 0,
-    games: +Store.get("games") || 0,
-    og: +Store.get("og") || 0,
-    ach
-  };
+// ===== utils =====
+const todayMSK     = () => new Date(Date.now() + 3*3600e3).toISOString().slice(0,10);
+const yesterdayMSK = () => new Date(Date.now() + 3*3600e3 - 86400e3).toISOString().slice(0,10);
+
+function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; }
+function shuffleQ(q){
+  const idx = shuffle([...q.O.keys()]);
+  return { ...q, O: idx.map(i=>q.O[i]), C: idx.indexOf(q.C) };
 }
-function saveStats(s){
-  Store.set("streak", s.streak);
-  Store.set("bestDaily", s.bestDaily);
-  Store.set("bestMarathon", s.bestMarathon);
-  Store.set("bestBlitz", s.bestBlitz);
-  Store.set("total", s.totalAnswered);
-  Store.set("correct", s.totalCorrect);
-  Store.set("games", s.games);
-  Store.set("og", s.og);
-  Store.set("ach", JSON.stringify(s.ach || []));
+const pickRandom = (arr,n) => shuffle(arr).slice(0, Math.min(n, arr.length));
+
+// ===== данные =====
+async function loadQuestions() {
+  const r = await fetch('questions.json');
+  questions = await r.json();
 }
 
-/* ---------- ОГ и месячный рейтинг ---------- */
-function monthKey(){
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
-}
-function dayKey(){
-  return new Date().toDateString();
-}
-function getMonthOG(){
-  const mk = monthKey();
-  if(Store.get("ogMonth") !== mk){
-    Store.set("ogMonth", mk);
-    Store.set("ogThisMonth", "0");
-    Store.set("ogDay", dayKey());
-    Store.set("ogDailyCount", "0");
-    Store.set("ogMarathonCount", "0");
-    Store.set("ogBlitzCount", "0");
-    Store.set("ogCategoryCount", "0");
-  }
-  if(Store.get("ogDay") !== dayKey()){
-    Store.set("ogDay", dayKey());
-    Store.set("ogDailyCount", "0");
-    Store.set("ogMarathonCount", "0");
-    Store.set("ogBlitzCount", "0");
-    Store.set("ogCategoryCount", "0");
-  }
-  return +Store.get("ogThisMonth") || 0;
-}
-function canEarnOG(mode){
-  getMonthOG();
-  if(mode === "daily") return (+Store.get("ogDailyCount") || 0) < 1;
-  if(mode === "marathon") return (+Store.get("ogMarathonCount") || 0) < 3;
-  if(mode === "blitz") return (+Store.get("ogBlitzCount") || 0) < 3;
-  if(mode === "category") return (+Store.get("ogCategoryCount") || 0) < 3;
-  return false;
-}
-function markOGUsed(mode){
-  getMonthOG();
-  if(mode === "daily") Store.set("ogDailyCount", String((+Store.get("ogDailyCount") || 0) + 1));
-  if(mode === "marathon") Store.set("ogMarathonCount", String((+Store.get("ogMarathonCount") || 0) + 1));
-  if(mode === "blitz") Store.set("ogBlitzCount", String((+Store.get("ogBlitzCount") || 0) + 1));
-  if(mode === "category") Store.set("ogCategoryCount", String((+Store.get("ogCategoryCount") || 0) + 1));
-}
-function calcOG(mode, score){
-  if(!canEarnOG(mode)) return 0;
-  let og = 0;
-  if(mode === "daily"){
-    og = score * 2 + (score === 5 ? 5 : 0);
-  } else if(mode === "marathon"){
-    og = score + (score >= 10 ? 3 : 0);
-  } else if(mode === "blitz"){
-    og = score + (score >= 15 ? 5 : 0);
-  } else if(mode === "category"){
-    og = score + (score >= 8 ? 2 : 0);
-  }
-  if(og > 0) markOGUsed(mode);
-  return og;
+// ===== screens =====
+function renderHome() {
+  const acc = user.answered ? Math.round(100*user.correct/user.answered) : 0;
+  const dailyDone = user.lastDaily === todayMSK();
+  const ad = nextAd();
+  document.getElementById('app').innerHTML = `
+    <h1>QuizApp 🎯</h1>
+    <div class="sub">Отвечай, копи очки, держи страйк</div>
+    <div class="stats">
+      <div class="stat"><div class="num">${user.points}</div><div class="lbl">ОЧКИ</div></div>
+      <div class="stat"><div class="num">${user.streak}</div><div class="lbl">СТРАЙК</div></div>
+      <div class="stat"><div class="num">${acc}%</div><div class="lbl">ТОЧНОСТЬ</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz(false)">🎯 Квиз · 5 вопросов</button>
+    <button class="btn btn-secondary" onclick="startQuiz(true)" ${dailyDone?'disabled':''}>
+      ${dailyDone ? '📅 Дейлик пройден' : '📅 Дейлик · ×2 очков'}
+    </button>
+    <div class="ad">реклама · <a onclick="openAd('${ad.url}')">${ad.title}</a></div>
+  `;
 }
 
-function loadBoard(){
-  let b = [];
-  try{ b = JSON.parse(Store.get("board") || "[]") || []; }catch(e){ b = []; }
-  if(!Array.isArray(b)) b = [];
-  return b;
+function renderQuiz() {
+  const s = state.session;
+  const q = s.questions[s.index];
+  const pct = Math.round(100 * s.index / s.questions.length);
+  document.getElementById('app').innerHTML = `
+    <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
+    <div class="cat">Вопрос ${s.index+1}/${s.questions.length}${s.isDaily?' · 📅 дейлик ×2':''} · ${q.Cat||''}</div>
+    <div class="q">${q.Q}</div>
+    <div>
+      ${q.O.map((o,i)=>`<button class="opt" onclick="answer(${i})">${o}</button>`).join('')}
+    </div>
+  `;
 }
-function saveBoard(b){
-  Store.set("board", JSON.stringify(b));
+
+function renderResult() {
+  const s = state.session;
+  const pts = s.correct * (s.isDaily ? 10 : 5);
+  const pct = s.correct / s.questions.length;
+  const emoji = pct===1?'🏆':pct>=.6?'🎉':pct>=.4?'👍':'😐';
+  const ad = nextAd();
+  document.getElementById('app').innerHTML = `
+    <div class="big-result">${emoji}</div>
+    <div class="result-num">${s.correct} / ${s.questions.length}</div>
+    <div class="result-pts">+${pts} очков${s.isDaily && s.correct===s.questions.length?' · 🔥 идеальный дейлик':''}</div>
+    <button class="btn btn-primary" onclick="goHome()">🏠 На главную</button>
+    <div class="ad">реклама · <a onclick="openAd('${ad.url}')">${ad.title}</a></div>
+  `;
 }
-function pushBoard(name, og){
-  const mk = monthKey();
-  const b = loadBoard().filter(x => x.month === mk);
-  const idx = b.findIndex(x => x.uid === UID);
-  if(idx >= 0) b[idx].og += og;
-  else b.push({uid:UID, name, og, month:mk});
-  b.sort((a,c)=> c.og - a.og);
-  saveBoard(b);
-}
-function renderBoard(){
-  const mk = monthKey();
-  const b = loadBoard().filter(x => x.month === mk).sort((a,c)=> c.og - a.og);
-  document.getElementById("monthLabel").textContent = mk;
-  const box = document.getElementById("boardBox");
-  if(!b.length){
-    box.innerHTML = `<div class="delay-hint">Пока пусто. Сыграй — и попадёшь в таблицу.</div>`;
-    return;
+
+// ===== actions =====
+window.openAd = url => tg.openLink(url);
+window.goHome = () => { state.screen='home'; state.session=null; renderHome(); };
+
+window.startQuiz = (isDaily) => {
+  if (isDaily && user.lastDaily === todayMSK()) return;
+  const qs = pickRandom(questions, 5).map(shuffleQ);
+  if (!qs.length) { alert('База вопросов пуста'); return; }
+  state.session = { questions: qs, index:0, correct:0, isDaily };
+  state.screen = 'quiz';
+  if (isDaily) {
+    user.streak = (user.lastDaily === yesterdayMSK()) ? user.streak + 1 : 1;
+    user.lastDaily = todayMSK();
+    saveUser();
   }
-  box.innerHTML = b.slice(0, 20).map((x, i)=>{
-    const pos = i + 1;
-    let cls = "board-item";
-    if(x.uid === UID) cls += " me";
-    if(pos === 1) cls += " gold";
-    else if(pos <= 5) cls += " top5";
-    let frame = "";
-    if(pos === 1) frame = `<span class="board-frame">Золото</span>`;
-    else if(pos <= 5) frame = `<span class="board-frame">Топ-5</span>`;
-    return `<div class="${cls}">
-      <div class="board-pos">${pos}</div>
-      <div class="board-name">${x.name}</div>
-      ${frame}
-      <div class="board-og">${x.og}</div>
-    </div>`;
-  }).join("");
-}
-
-function getRank(s){
-  const acc = s.totalAnswered ? s.totalCorrect / s.totalAnswered : 0;
-  if(s.totalAnswered >= 300 && acc >= 0.8) return "Архивариус";
-  if(s.totalAnswered >= 150 && acc >= 0.7) return "Эрудит";
-  if(s.totalAnswered >= 50) return "Знаток";
-  if(s.totalAnswered >= 10) return "Читатель";
-  return "Новичок";
-}
-
-const state = {
-  mode:null, category:"", questions:[], current:0, score:0, lives:3, attempted:0,
-  answered:false, finished:false,
-  timer:null, autoNextTimer:null, transTimer:null,
-  timeLeft:15, blitzLeft:60
+  renderQuiz();
 };
 
-function clearTimers(){
-  if(state.timer){ clearInterval(state.timer); state.timer = null; }
-  if(state.autoNextTimer){ clearTimeout(state.autoNextTimer); state.autoNextTimer = null; }
-  if(state.transTimer){ clearTimeout(state.transTimer); state.transTimer = null; }
-}
-function resetSession(){
-  clearTimers();
-  state.current = 0;
-  state.score = 0;
-  state.lives = 3;
-  state.attempted = 0;
-  state.answered = false;
-  state.finished = false;
-  state.timeLeft = 15;
-  state.blitzLeft = 60;
-}
-function showScreen(id){
-  ["homeScreen","quizScreen","resultScreen"].forEach(s=>{
-    document.getElementById(s).classList.toggle("hidden", s !== id);
-  });
-  const el = document.getElementById(id);
-  el.classList.remove("screen");
-  void el.offsetWidth;
-  el.classList.add("screen");
-}
+window.answer = (i) => {
+  const s = state.session;
+  const q = s.questions[s.index];
+  const correct = i === q.C;
+  user.answered += 1;
+  if (correct) { user.correct += 1; s.correct += 1; }
 
-function dailyDoneToday(){
-  return Store.get("dailyDone") === new Date().toDateString();
-}
-
-function updateHome(){
-  const s = getStats();
-  const name = tgUser && tgUser.first_name ? tgUser.first_name : "Игрок";
-  document.getElementById("userName").textContent = name;
-  document.getElementById("userRank").textContent = getRank(s);
-  document.getElementById("ogCount").textContent = getMonthOG();
-  document.getElementById("streakNum").textContent = s.streak;
-
-  const done = dailyDoneToday();
-  const dailyBtn = document.getElementById("dailyBtn");
-  dailyBtn.disabled = done;
-  dailyBtn.textContent = done ? "Сегодня уже пройдено" : "Начать";
-  document.getElementById("dailyNote").textContent = done
-    ? "Возвращайся завтра — набор обновится."
-    : "Один раз в день. За прохождение — Очки Гениальности.";
-
-  const acc = s.totalAnswered ? Math.round((s.totalCorrect / s.totalAnswered) * 100) : 0;
-  const items = [
-    ["Серия", s.streak + " дн."],
-    ["Точность", acc + "%"],
-    ["Ответов", s.totalAnswered],
-    ["ОГ за месяц", getMonthOG()],
-    ["Марафон", s.bestMarathon],
-    ["Блиц", s.bestBlitz]
-  ];
-  document.getElementById("statsBox").innerHTML = items.map(([label,val])=>`
-    <div class="stat-item">
-      <div class="stat-val">${val}</div>
-      <div class="stat-label">${label}</div>
-    </div>
-  `).join("");
-
-  document.getElementById("achCount").textContent = `${s.ach.length} из ${ACHIEVEMENTS.length}`;
-  document.getElementById("achGrid").innerHTML = ACHIEVEMENTS.map(a=>{
-    const un = s.ach.includes(a.id);
-    return `<div class="ach-item ${un ? "unlocked" : ""}" title="${a.desc}">
-      <div class="ach-code">${a.code}</div>
-      <div class="ach-title">${a.title}</div>
-    </div>`;
-  }).join("");
-
-  const info = document.getElementById("poolInfo");
-  if(info) info.textContent = `Просмотрено вопросов: ${getSeen().length}`;
-  const pc = document.getElementById("poolCount");
-  if(pc) pc.textContent = String(POOL.length);
-
-  renderBoard();
-}
-
-function buildCategories(){
-  const grid = document.getElementById("catGrid");
-  grid.innerHTML = "";
-  CATS.forEach(cat=>{
-    const b = document.createElement("button");
-    b.className = "cat-btn";
-    b.textContent = cat;
-    b.onclick = ()=> startCategory(cat);
-    grid.appendChild(b);
-  });
-}
-
-function startDaily(){
-  if(dailyDoneToday()) return;
-  resetSession();
-  state.mode = "daily";
-  state.questions = getDailyQuestions();
-  showQuiz();
-}
-function startMarathon(){
-  resetSession();
-  state.mode = "marathon";
-  state.questions = prepareQuestions(pickUnseen(POOL, 25));
-  showQuiz();
-}
-function startBlitz(){
-  resetSession();
-  state.mode = "blitz";
-  state.questions = prepareQuestions(pickUnseen(POOL, POOL.length));
-  showQuiz();
-}
-function startCategory(cat){
-  resetSession();
-  state.mode = "category";
-  state.category = cat;
-  const list = POOL.filter(q=> q.cat === cat);
-  state.questions = prepareQuestions(pickUnseen(list, Math.min(10, list.length)));
-  showQuiz();
-}
-function showQuiz(){
-  showScreen("quizScreen");
-  document.getElementById("factBox").classList.add("hidden");
-  document.getElementById("nextBtn").classList.add("hidden");
-  document.getElementById("delayHint").textContent = "";
-  resetTimerBar();
-  if(state.mode === "blitz") startBlitzTimer();
-  renderQuestion();
-}
-
-function resetTimerBar(){
-  const fill = document.getElementById("timerFill");
-  fill.classList.remove("low");
-  fill.style.transition = "none";
-  fill.style.width = "100%";
-  void fill.offsetWidth;
-  fill.style.transition = "width 1s linear";
-}
-function startQuestionTimer(){
-  clearInterval(state.timer);
-  state.timeLeft = 15;
-  resetTimerBar();
-  state.timer = setInterval(()=>{
-    if(state.finished || state.answered) return;
-    state.timeLeft--;
-    const fill = document.getElementById("timerFill");
-    fill.style.width = Math.max(0, state.timeLeft / 15 * 100) + "%";
-    if(state.timeLeft <= 5) fill.classList.add("low");
-    if(state.timeLeft <= 0){
-      clearInterval(state.timer);
-      answer(-1);
-    }
-  }, 1000);
-}
-function startBlitzTimer(){
-  clearInterval(state.timer);
-  state.blitzLeft = 60;
-  updateProgress();
-  state.timer = setInterval(()=>{
-    if(state.finished) return;
-    state.blitzLeft--;
-    updateProgress();
-    const fill = document.getElementById("timerFill");
-    fill.style.width = Math.max(0, state.blitzLeft / 60 * 100) + "%";
-    if(state.blitzLeft <= 10) fill.classList.add("low");
-    if(state.blitzLeft <= 0){
-      clearInterval(state.timer);
-      finish("time");
-    }
-  }, 1000);
-}
-
-function updateProgress(){
-  let txt = "";
-  if(state.mode === "daily"){
-    txt = `Дневная · ${state.current+1}/${state.questions.length}`;
-  } else if(state.mode === "marathon"){
-    txt = `Марафон · ${state.current+1} · жизни ${Math.max(0, state.lives)}`;
-  } else if(state.mode === "category"){
-    txt = `${state.category} · ${state.current+1}/${state.questions.length}`;
-  } else if(state.mode === "blitz"){
-    txt = `Блиц · ${Math.max(0, state.blitzLeft)} с · ${state.score}`;
-  }
-  document.getElementById("progress").textContent = txt;
-}
-
-function renderQuestion(){
-  state.answered = false;
-  const item = state.questions[state.current];
-  updateProgress();
-  document.getElementById("question").textContent = item.q;
-
-  const factBox = document.getElementById("factBox");
-  factBox.classList.add("hidden");
-  const nextBtn = document.getElementById("nextBtn");
-  nextBtn.classList.add("hidden");
-  document.getElementById("delayHint").textContent = "";
-
-  const box = document.getElementById("answers");
-  box.innerHTML = "";
-  const letters = ["A","B","C","D","E"];
-  item.a.forEach((ans, i)=>{
-    const b = document.createElement("button");
-    b.className = "answer";
-    b.innerHTML = `<span class="letter">${letters[i] || i+1}</span><span>${ans}</span>`;
-    b.onclick = ()=> answer(i);
-    box.appendChild(b);
+  document.querySelectorAll('.opt').forEach((el,idx) => {
+    el.disabled = true;
+    if (idx === q.C) el.classList.add('correct');
+    else if (idx === i) el.classList.add('wrong');
   });
 
-  if(state.mode !== "blitz") startQuestionTimer();
-}
-
-function answer(i){
-  if(state.answered || state.finished) return;
-  state.answered = true;
-  state.attempted++;
-
-  if(state.mode !== "blitz") clearInterval(state.timer);
-
-  const item = state.questions[state.current];
-  const btns = document.querySelectorAll("#answers .answer");
-  btns.forEach(b=> b.disabled = true);
-
-  const s = getStats();
-  s.totalAnswered++;
-  const correct = (i === item.c);
-
-  if(correct){
-    btns[i].classList.add("correct");
-    state.score++;
-    s.totalCorrect++;
-    haptic("success");
-  } else {
-    if(i >= 0) btns[i].classList.add("wrong");
-    btns[item.c].classList.add("correct");
-    if(state.mode === "marathon") state.lives--;
-    haptic("error");
-  }
-  saveStats(s);
-  markSeen(item.q);
-  updateProgress();
-
-  const hasFact = !!item.fact;
-  if(hasFact){
-    const fb = document.getElementById("factBox");
-    fb.textContent = item.fact;
-    fb.classList.remove("hidden");
-  }
-
-  const nextBtn = document.getElementById("nextBtn");
-  nextBtn.classList.remove("hidden");
-
-  let delay;
-  if(state.mode === "blitz") delay = 700;
-  else delay = hasFact ? 2600 : 1400;
-
-  document.getElementById("delayHint").textContent =
-    state.mode === "blitz" ? "" : `Следующий вопрос через ${(delay/1000).toFixed(1)} с`;
-
-  state.autoNextTimer = setTimeout(()=> nextQuestion(false), delay);
-}
-
-function nextQuestion(skip){
-  if(state.finished) return;
-  if(skip) clearTimers();
-  if(state.autoNextTimer){ clearTimeout(state.autoNextTimer); state.autoNextTimer = null; }
-
-  if(state.mode === "marathon" && state.lives <= 0){
-    finish("lives");
-    return;
-  }
-  state.current++;
-  if(state.current >= state.questions.length){
-    finish("end");
-    return;
-  }
-
-  const body = document.getElementById("quizBody");
-  body.classList.add("is-out");
-  state.transTimer = setTimeout(()=>{
-    if(state.mode === "blitz") resetTimerBar();
-    renderQuestion();
-    body.classList.remove("is-out");
-  }, 160);
-}
-
-function finish(reason){
-  if(state.finished) return;
-  state.finished = true;
-  clearTimers();
-
-  const mode = state.mode;
-  const score = state.score;
-  const attempted = state.attempted;
-  const acc = attempted ? Math.round(score / attempted * 100) : 0;
-  const total = state.questions.length;
-
-  const s = getStats();
-  s.games++;
-
-  const today = new Date().toDateString();
-  if(mode === "daily"){
-    const last = Store.get("lastDay");
-    const yest = new Date(Date.now() - 86400000).toDateString();
-    if(last !== today){
-      s.streak = (last === yest) ? s.streak + 1 : 1;
-      Store.set("lastDay", today);
+  setTimeout(async () => {
+    s.index++;
+    if (s.index >= s.questions.length) {
+      user.points += s.correct * (s.isDaily ? 10 : 5);
+      await saveUser();
+      state.screen = 'result';
+      renderResult();
+    } else {
+      renderQuiz();
     }
-    Store.set("dailyDone", today);
-    if(score > s.bestDaily) s.bestDaily = score;
+  }, 900);
+};
+
+// ===== boot =====
+(async () => {
+  try {
+    await Promise.all([loadUser(), loadQuestions()]);
+    renderHome();
+  } catch (e) {
+    document.getElementById('app').innerHTML =
+      `<div class="err">Ошибка загрузки: ${e.message}</div>`;
   }
-  if(mode === "marathon" && score > s.bestMarathon) s.bestMarathon = score;
-  if(mode === "blitz" && score > s.bestBlitz) s.bestBlitz = score;
-
-  const resultInfo = {mode, score, attempted, total, accuracy: acc};
-  const newAch = [];
-  ACHIEVEMENTS.forEach(a=>{
-    if(!s.ach.includes(a.id)){
-      let ok = false;
-      try { ok = !!a.check(s, resultInfo); } catch(e){ ok = false; }
-      if(ok){ s.ach.push(a.id); newAch.push(a); }
-    }
-  });
-  saveStats(s);
-
-  const ogGain = calcOG(mode, score);
-  if(ogGain > 0){
-    s.og += ogGain;
-    saveStats(s);
-    const name = tgUser && tgUser.first_name ? tgUser.first_name : "Игрок";
-    pushBoard(name, ogGain);
-  }
-
-  let label = "Результат";
-  let title = "";
-  let scoreText = `${score}/${total}`;
-  let sub = "";
-
-  if(mode === "daily"){
-    title = score === 5 ? "Без ошибок" : score >= 3 ? "Нормально" : "Можно лучше";
-    sub = `Дневная викторина · точность ${acc}%`;
-  } else if(mode === "marathon"){
-    label = reason === "lives" ? "Марафон завершён" : "Марафон пройден";
-    title = score >= 10 ? "Хороший запас" : "Есть куда расти";
-    scoreText = `${score}`;
-    sub = `Вопросов пройдено: ${attempted} · точность ${acc}%`;
-  } else if(mode === "blitz"){
-    label = "Блиц окончен";
-    title = score >= 15 ? "Быстрый темп" : "Время вышло";
-    scoreText = `${score}`;
-    sub = `За 60 секунд · попыток: ${attempted} · точность ${acc}%`;
-  } else if(mode === "category"){
-    label = "Тема";
-    title = acc >= 80 ? "Тема закрыта" : acc >= 50 ? "Средний результат" : "Стоит повторить";
-    sub = `${state.category} · точность ${acc}%`;
-  }
-
-  document.getElementById("resultLabel").textContent = label;
-  document.getElementById("resultTitle").textContent = title;
-  document.getElementById("resultScore").textContent = scoreText;
-  document.getElementById("resultSub").textContent = sub;
-
-  const chips = [];
-  chips.push([acc + "%", "Точность"]);
-  chips.push([s.streak + " дн.", "Серия"]);
-  let best = s.bestDaily;
-  if(mode === "marathon") best = s.bestMarathon;
-  else if(mode === "blitz") best = s.bestBlitz;
-  if(mode === "category") chips.push([s.games, "Партий"]);
-  else chips.push([best, "Рекорд"]);
-
-  document.getElementById("resultStats").innerHTML = chips.map(([v,l])=>`
-    <div class="rs-item">
-      <div class="rs-val">${v}</div>
-      <div class="rs-label">${l}</div>
-    </div>
-  `).join("");
-
-  const rewardBox = document.getElementById("rewardBox");
-  if(ogGain > 0){
-    rewardBox.textContent = `+${ogGain} ОГ`;
-    rewardBox.classList.remove("hidden");
-  } else {
-    rewardBox.classList.add("hidden");
-  }
-
-  const achBox = document.getElementById("newAchBox");
-  if(newAch.length){
-    achBox.textContent = "Новая веха: " + newAch.map(a=>a.title).join(", ");
-    achBox.classList.remove("hidden");
-  } else {
-    achBox.classList.add("hidden");
-  }
-
-  showScreen("resultScreen");
-}
-
-function showAd(){}
-
-function goHome(){ clearTimers(); updateHome(); showScreen("homeScreen"); }
-function exitQuiz(){ clearTimers(); updateHome(); showScreen("homeScreen"); }
-function playAgain(){
-  if(state.mode === "daily") startDaily();
-  else if(state.mode === "marathon") startMarathon();
-  else if(state.mode === "blitz") startBlitz();
-  else if(state.mode === "category") startCategory(state.category);
-}
-
-function shareResult(){
-  const mode = state.mode;
-  const score = state.score;
-  let text;
-  if(mode === "daily") text = `Прошёл викторину дня: ${score}/5. Попробуй: https://t.me/quizeday_bot`;
-  else if(mode === "marathon") text = `Марафон: ${score} очков. Попробуй: https://t.me/quizeday_bot`;
-  else if(mode === "blitz") text = `Блиц: ${score} правильных за 60 секунд. https://t.me/quizeday_bot`;
-  else text = `${state.category}: ${score}/${state.questions.length}. https://t.me/quizeday_bot`;
-  openShare(text);
-}
-function shareApp(){ openShare("Викторина дня: марафон, блиц и темы. https://t.me/quizeday_bot"); }
-function openShare(text){
-  const url = "https://t.me/quizeday_bot";
-  const link = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
-  try{
-    if(tg && tg.openTelegramLink) tg.openTelegramLink(link);
-    else window.open(link, "_blank");
-  }catch(e){ window.open(link, "_blank"); }
-}
-
-buildCategories();
-updateHome();
-showScreen("homeScreen");
+})();
 </script>
 </body>
 </html>
